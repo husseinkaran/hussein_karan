@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام إدارة التذاكر</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--text:#1d2433;--muted:#6b7385;--line:#e3e7ee;--accent:#2f6fed;--open:#2f6fed;--prog:#e69500;--done:#1f9d55}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b2029;--text:#e7ebf2;--muted:#9aa3b5;--line:#2a303c}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0}
+main{max-width:960px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+form{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+form .full{grid-column:1/-1}
+input,select,textarea,button{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+textarea{min-height:70px;resize:vertical}
+button{cursor:pointer;background:var(--accent);color:#fff;border:none}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters input{flex:1;min-width:160px}
+.ticket{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.ticket .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;padding:2px 10px;border-radius:20px;color:#fff}
+.s-open{background:var(--open)}.s-prog{background:var(--prog)}.s-done{background:var(--done)}
+.meta{color:var(--muted);font-size:13px;margin:4px 0}
+.actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.actions select,.actions button{padding:4px 8px;font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:20px}
+@media(max-width:600px){form{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>نظام إدارة التذاكر</h1>
+  <button class="ghost" id="themeBtn">الوضع الداكن</button>
+</header>
+<main>
+  <div class="stats">
+    <div class="stat"><b id="cAll">0</b>الكل</div>
+    <div class="stat"><b id="cOpen">0</b>مفتوحة</div>
+    <div class="stat"><b id="cProg">0</b>قيد العمل</div>
+    <div class="stat"><b id="cDone">0</b>مغلقة</div>
+  </div>
+
+  <div class="card">
+    <form id="form">
+      <input id="title" class="full" placeholder="عنوان التذكرة" required>
+      <input id="customer" placeholder="اسم المشترك">
+      <input id="phone" placeholder="رقم الهاتف">
+      <select id="priority">
+        <option value="عادية">أولوية عادية</option>
+        <option value="متوسطة">أولوية متوسطة</option>
+        <option value="عالية">أولوية عالية</option>
+      </select>
+      <input id="assignee" placeholder="الموظف المسؤول">
+      <textarea id="desc" class="full" placeholder="وصف المشكلة"></textarea>
+      <button class="full" type="submit">إضافة تذكرة</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="filters">
+      <input id="search" placeholder="بحث بالعنوان أو المشترك أو الرقم">
+      <select id="filter">
+        <option value="">كل الحالات</option>
+        <option value="open">مفتوحة</option>
+        <option value="prog">قيد العمل</option>
+        <option value="done">مغلقة</option>
+      </select>
+    </div>
+    <div id="list"></div>
+  </div>
+</main>
+<script>
+const labels={open:"مفتوحة",prog:"قيد العمل",done:"مغلقة"};
+const $=id=>document.getElementById(id);
+let tickets=[];
+try{tickets=JSON.parse(localStorage.getItem("tickets")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("tickets",JSON.stringify(tickets))}catch(e){}};
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(){
+  const q=$("search").value.trim(), f=$("filter").value;
+  const rows=tickets.filter(t=>(!f||t.status===f)&&(!q||[t.id,t.title,t.customer,t.phone].join(" ").includes(q)));
+  $("list").innerHTML=rows.length?rows.map(t=>`
+    <div class="ticket">
+      <div class="top"><strong>#${t.id} — ${esc(t.title)}</strong><span class="badge s-${t.status}">${labels[t.status]}</span></div>
+      <div class="meta">المشترك: ${esc(t.customer)||"—"} · الهاتف: ${esc(t.phone)||"—"} · الأولوية: ${esc(t.priority)} · المسؤول: ${esc(t.assignee)||"—"}</div>
+      <div class="meta">${new Date(t.date).toLocaleString("ar")}</div>
+      ${t.desc?`<div>${esc(t.desc)}</div>`:""}
+      <div class="actions">
+        <select onchange="setStatus(${t.id},this.value)">
+          ${Object.keys(labels).map(k=>`<option value="${k}" ${k===t.status?"selected":""}>${labels[k]}</option>`).join("")}
+        </select>
+        <button class="ghost" onclick="del(${t.id})">حذف</button>
+      </div>
+    </div>`).join(""):`<div class="empty">لا توجد تذاكر</div>`;
+  const c=s=>tickets.filter(t=>t.status===s).length;
+  $("cAll").textContent=tickets.length;$("cOpen").textContent=c("open");$("cProg").textContent=c("prog");$("cDone").textContent=c("done");
+}
+function setStatus(id,s){tickets.find(t=>t.id===id).status=s;save();render()}
+function del(id){if(confirm("حذف التذكرة؟")){tickets=tickets.filter(t=>t.id!==id);save();render()}}
+
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  const id=tickets.reduce((m,t)=>Math.max(m,t.id),1000)+1;
+  tickets.unshift({id,title:$("title").value,customer:$("customer").value,phone:$("phone").value,priority:$("priority").value,assignee:$("assignee").value,desc:$("desc").value,status:"open",date:Date.now()});
+  save();e.target.reset();render();
+};
+$("search").oninput=render;$("filter").onchange=render;
+
+function applyTheme(t){document.documentElement.dataset.theme=t;$("themeBtn").textContent=t==="dark"?"الوضع الفاتح":"الوضع الداكن";try{localStorage.setItem("MGM_theme",t)}catch(e){}}
+let th="light";try{th=localStorage.getItem("MGM_theme")==="dark"?"dark":"light"}catch(e){}
+applyTheme(th);
+$("themeBtn").onclick=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+render();
+</script>
+</body>
+</html>
