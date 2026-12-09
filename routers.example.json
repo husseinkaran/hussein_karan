@@ -1,0 +1,4 @@
+[
+  {"name": "CCR-1", "host": "192.168.88.1", "port": 8728, "user": "monitor", "password": "CHANGE_ME"},
+  {"name": "CCR-2", "host": "192.168.89.1", "port": 8728, "user": "monitor", "password": "CHANGE_ME"}
+]
