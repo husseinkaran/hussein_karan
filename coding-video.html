@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شلون ينبني التطبيق</title>
+<meta name="claude:search" content="فيديو متحرك قصير بالعربي يشرح شلون يتحول الكود إلى تطبيق: الفكرة، كتابة الكود، البناء، الاختبار، والتطبيق شغال على الموبايل. يتشغل تلقائياً بمشاهد متتالية مع أزرار تشغيل وإيقاف. An animated explainer video about how code becomes an app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#f2fff8);--em:#00a86b;--pk:#ffd6e0;--blk:#0b0b0b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Cairo",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--em);color:#fff;padding:20px 16px}
+header h1{margin:0 auto;max-width:1000px;font-size:clamp(28px,5vw,46px);line-height:1.1;font-weight:900}
+header p{margin:6px auto 0;max-width:1000px;font-size:17px}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.screen{position:relative;aspect-ratio:16/9;background:var(--blk);border-radius:14px;overflow:hidden;color:#fff}
+@media(max-width:600px){.screen{aspect-ratio:3/4}}
+.scene{position:absolute;inset:0;display:grid;place-items:center;padding:5%;opacity:0;transition:opacity .6s}
+.scene.on{opacity:1}
+.cap{position:absolute;bottom:0;inset-inline:0;background:var(--pk);color:var(--blk);padding:10px 16px;font-weight:700;font-size:clamp(15px,2.4vw,22px)}
+.step{position:absolute;top:12px;inset-inline-start:14px;background:var(--em);color:#fff;border-radius:99px;padding:2px 14px;font-weight:700;font-size:14px}
+.big{font-size:clamp(32px,7vw,72px);font-weight:900;text-align:center;line-height:1.1}
+.bulb{width:clamp(80px,16vw,150px);animation:glow 1.6s infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 30px #ffe066)}}
+.code{direction:ltr;text-align:left;font:clamp(12px,1.8vw,18px)/1.6 "JetBrains Mono",monospace;background:#111;border:2px solid var(--em);border-radius:10px;padding:16px;width:min(92%,640px);min-height:55%;white-space:pre-wrap;margin-bottom:40px}
+.code .k{color:#ff8fa3}.code .s{color:#7ee2b8}.code .c{color:#888}
+.caret{display:inline-block;width:.6em;background:#fff;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.pipe{display:flex;gap:2%;align-items:center;width:100%;justify-content:center;flex-wrap:wrap;margin-bottom:40px}
+.box{background:#1b1b1b;border:2px solid #333;border-radius:10px;padding:12px 16px;text-align:center;font-weight:700;font-size:clamp(13px,2vw,20px);transition:.4s}
+.box.lit{border-color:var(--em);background:var(--em)}
+.arr{font-size:28px;color:var(--pk)}
+.bar{width:min(80%,520px);height:16px;background:#222;border-radius:99px;overflow:hidden;margin-top:18px}
+.bar i{display:block;height:100%;width:0;background:var(--em);transition:width 4s linear}
+.term{direction:ltr;text-align:left;font:clamp(12px,1.8vw,17px)/1.7 "JetBrains Mono",monospace;width:min(92%,620px);margin-bottom:40px}
+.term div{opacity:0;transition:opacity .3s}.term div.on{opacity:1}
+.err{color:#ff6b6b}.ok{color:#7ee2b8}
+.phone{width:clamp(130px,22vw,210px);aspect-ratio:9/18;border:6px solid #eee;border-radius:26px;background:#fff;color:#0b0b0b;padding:14px 10px;display:flex;flex-direction:column;gap:8px;transform:scale(.6);transition:transform .8s cubic-bezier(.2,1.6,.4,1);margin-bottom:40px}
+.on .phone{transform:scale(1)}
+.phone h3{margin:0;font-size:15px;background:var(--em);color:#fff;border-radius:8px;padding:6px;text-align:center}
+.phone button{font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--pk);padding:8px}
+.phone p{margin:0;text-align:center;font-size:28px;font-weight:900}
+.ctrl{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.ctrl button{font:700 16px "Cairo",sans-serif;min-height:44px;padding:0 20px;border-radius:10px;border:2px solid var(--em);background:var(--em);color:#fff;cursor:pointer}
+.ctrl button.alt{background:transparent;color:var(--ink)}
+.ctrl button:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+.dots{display:flex;gap:6px;margin-inline-start:auto}
+.dots b{width:12px;height:12px;border-radius:50%;background:#ccc;cursor:pointer}.dots b.on{background:var(--em)}
+section{margin-top:28px}
+section h2{font-size:clamp(22px,3.5vw,30px);margin:0 0 10px;line-height:1.2}
+ol{padding-inline-start:22px}li{margin-bottom:8px;max-width:70ch}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>من الفكرة إلى التطبيق</h1><p>فيديو قصير يشرح شلون المبرمج يكتب الكود وشلون يطلع منه برنامج تشتغل عليه.</p></header>
+<main>
+<div class="screen" id="scr">
+  <div class="scene" data-t="5000"><span class="step">١ · الفكرة</span>
+    <div style="text-align:center;margin-bottom:40px">
+      <svg class="bulb" viewBox="0 0 100 130"><path d="M50 5a40 40 0 0 0-22 73c5 4 7 10 7 16h30c0-6 2-12 7-16A40 40 0 0 0 50 5z" fill="#ffe066"/><rect x="35" y="98" width="30" height="10" rx="3" fill="#ccc"/><rect x="38" y="111" width="24" height="9" rx="3" fill="#aaa"/></svg>
+      <div class="big">أريد تطبيق عدّاد</div>
+    </div>
+    <div class="cap">كل برنامج يبدي بفكرة: شنو المشكلة اللي أريد أحلها؟ ونكتب الخطوات على ورقة قبل الكود.</div></div>
+
+  <div class="scene" data-t="9000"><span class="step">٢ · كتابة الكود</span>
+    <div class="code" id="code"></div>
+    <div class="cap">المبرمج يكتب أوامر بلغة برمجة (هنا JavaScript). كل سطر يكول للكمبيوتر شنو يسوي بالضبط.</div></div>
+
+  <div class="scene" data-t="7000"><span class="step">٣ · البناء (Build)</span>
+    <div style="width:100%;display:grid;place-items:center;margin-bottom:40px">
+      <div class="pipe" style="margin:0"><div class="box">الكود اللي كتبناه</div><span class="arr">←</span><div class="box">المترجم / Compiler</div><span class="arr">←</span><div class="box">لغة الآلة 0101</div><span class="arr">←</span><div class="box">ملف التطبيق</div></div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+    <div class="cap">الكمبيوتر ما يفهم كلامنا. المترجم يحوّل الكود لأوامر يفهمها المعالج ويجمعها بملف واحد.</div></div>
+
+  <div class="scene" data-t="8000"><span class="step">٤ · الاختبار وإصلاح الأخطاء</span>
+    <div class="term" id="term">
+      <div>$ npm run build</div>
+      <div class="err">✗ خطأ بالسطر 3: count is not defined</div>
+      <div>… نصلّح السطر ونعيد المحاولة</div>
+      <div>$ npm run build</div>
+      <div class="ok">✓ البناء نجح</div>
+      <div>$ npm test</div>
+      <div class="ok">✓ 3 اختبارات نجحت</div>
+    </div>
+    <div class="cap">أكو دايماً أخطاء (Bugs). نشغّل البرنامج، نلكه الخطأ، نصلحه، ونعيد لحد ما يشتغل صح.</div></div>
+
+  <div class="scene" data-t="8000"><span class="step">٥ · التطبيق طلع!</span>
+    <div class="phone"><h3>العدّاد</h3><p id="num">0</p><button id="pb" type="button">+ زيد</button></div>
+    <div class="cap">نرفع التطبيق على المتجر (Google Play / App Store) أو على الإنترنت، والناس تنزله وتستخدمه.</div></div>
+</div>
+<div class="ctrl">
+  <button id="play" type="button">⏸ إيقاف</button>
+  <button id="again" type="button" class="alt">↻ من البداية</button>
+  <div class="dots" id="dots"></div>
+</div>
+
+<section>
+<h2>الخطوات باختصار</h2>
+<ol>
+<li><b>الفكرة والتخطيط:</b> نحدد شنو يسوي التطبيق وشكل الشاشات.</li>
+<li><b>كتابة الكود:</b> بلغة مثل JavaScript أو Python أو Kotlin (أندرويد) أو Swift (آيفون)، داخل محرر مثل VS Code.</li>
+<li><b>البناء:</b> أداة تحوّل الكود لملف يشتغل: ‎.apk للأندرويد، ‎.exe للويندوز، أو موقع ويب.</li>
+<li><b>الاختبار:</b> نجرب ونصلح الأخطاء، وهاي أطول مرحلة عادةً.</li>
+<li><b>النشر:</b> نرفعه للمتجر أو الإنترنت، وبعدين نحدّثه بميزات جديدة.</li>
+</ol>
+</section>
+</main>
+<script>
+{
+const S=[...document.querySelectorAll('.scene')],dots=document.getElementById('dots'),playB=document.getElementById('play');
+const src=[['c','// تطبيق عدّاد بسيط\n'],['k','let '],['','count = 0;\n\n'],['k','function '],['','add() {\n  count = count + 1;\n  show(count);\n}\n\n'],['','button.onclick = add;\n'],['c','// كل ضغطة تزيد الرقم واحد']];
+let i=0,timer=null,playing=true,typer=null;
+dots.innerHTML=S.map((_,n)=>`<b data-n="${n}" title="مشهد ${n+1}"></b>`).join('');
+function typeCode(){const el=document.getElementById('code');clearInterval(typer);el.innerHTML='';let p=0,c=0,span=null;
+  typer=setInterval(()=>{if(p>=src.length){clearInterval(typer);el.insertAdjacentHTML('beforeend','<span class="caret">&nbsp;</span>');return}
+    if(c===0){span=document.createElement('span');span.className=src[p][0];el.appendChild(span)}
+    span.textContent+=src[p][1][c++];if(c>=src[p][1].length){p++;c=0}},45)}
+function enter(n){const s=S[n];
+  if(n===1)typeCode();
+  if(n===2){const b=document.getElementById('bar');b.style.transition='none';b.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transition='';b.style.width='100%'}));
+    const bx=s.querySelectorAll('.box');bx.forEach(x=>x.classList.remove('lit'));bx.forEach((x,k)=>setTimeout(()=>S[i]===s&&x.classList.add('lit'),k*1300))}
+  if(n===3){const ls=s.querySelectorAll('.term div');ls.forEach(x=>x.classList.remove('on'));ls.forEach((x,k)=>setTimeout(()=>S[i]===s&&x.classList.add('on'),k*1000))}
+  if(n===4){let v=0;const num=document.getElementById('num');num.textContent=0;const t=setInterval(()=>{if(S[i]!==s||v>=5)return clearInterval(t);num.textContent=++v},900)}}
+function go(n){i=(n+S.length)%S.length;S.forEach((s,k)=>s.classList.toggle('on',k===i));[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));enter(i);sched()}
+function sched(){clearTimeout(timer);if(playing)timer=setTimeout(()=>go(i+1),+S[i].dataset.t)}
+playB.onclick=()=>{playing=!playing;playB.textContent=playing?'⏸ إيقاف':'▶ تشغيل';sched()};
+document.getElementById('again').onclick=()=>{playing=true;playB.textContent='⏸ إيقاف';go(0)};
+dots.onclick=e=>{const n=e.target.dataset.n;if(n!=null)go(+n)};
+document.getElementById('pb').onclick=()=>{const num=document.getElementById('num');num.textContent=+num.textContent+1};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i+1);if(e.key==='ArrowRight')go(i-1)});
+go(0);
+}
+</script>
+</body>
+</html>
