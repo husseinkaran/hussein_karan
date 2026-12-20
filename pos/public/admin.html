@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nashwan POS — الإدارة</title>
+<style>
+:root{--bg:#0d1424;--panel:#131c2e;--card:#18233a;--line:#243150;--txt:#e6ebf5;--mut:#8a96b0;--acc:#2ecc8f;--err:#ef5a5a;--warn:#f0a63a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,"Segoe UI",sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;margin-inline-end:16px}.logo b{color:var(--acc)}
+a.pos{margin-inline-start:auto;color:#052;background:var(--acc);padding:8px 16px;border-radius:10px;text-decoration:none;font-weight:700}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:8px;padding:7px 12px;font-size:13px}
+button.tab.on,button.pri{background:var(--acc);color:#052;border-color:var(--acc);font-weight:700}
+button.dng{color:var(--err)}
+main{padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi span{color:var(--mut);font-size:13px}.kpi b{display:block;font-size:22px;margin-top:6px;color:var(--acc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+.box h3{margin-bottom:10px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:normal}
+input,select{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px;font-size:13px}
+.form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.form input{width:120px}.form input.w{width:200px}
+.low{color:var(--warn);font-weight:700}
+.toast{position:fixed;bottom:20px;left:20px;background:var(--card);border:1px solid var(--acc);padding:10px 16px;border-radius:10px}
+.toast.err{border-color:var(--err)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Nashwan <b>POS</b></div>
+  <button class="tab on" data-t="dash">📊 التقارير</button>
+  <button class="tab" data-t="prod">📦 المنتجات</button>
+  <button class="tab" data-t="cust">👥 الزبائن والديون</button>
+  <button class="tab" data-t="sales">🧾 الفواتير</button>
+  <a class="pos" href="/">🛒 الكاشير</a>
+</header>
+<main>
+<section id="dash">
+  <div class="form box">من <input type="date" id="from"> إلى <input type="date" id="to"> <button class="pri" onclick="loadDash()">عرض</button></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="cols"><div class="box"><h3>الأكثر مبيعاً</h3><table id="top"></table></div>
+  <div class="box"><h3>⚠ مخزون منخفض (≤ 10)</h3><table id="low"></table></div></div>
+</section>
+
+<section id="prod" class="hidden">
+  <div class="box"><h3 id="pfTitle">إضافة منتج</h3>
+    <form class="form" id="pf"><input type="hidden" name="id">
+      <input name="barcode" placeholder="الباركود"><input class="w" name="name" placeholder="الاسم *" required>
+      <input name="price" type="number" min="0" placeholder="سعر البيع *" required><input name="cost" type="number" min="0" placeholder="الكلفة">
+      <input name="stock" type="number" min="0" placeholder="المخزون"><select name="category" id="pcat"></select>
+      <input name="icon" placeholder="رمز 📦" style="width:70px">
+      <button class="pri">حفظ</button><button type="button" onclick="resetPF()">جديد</button></form></div>
+  <div class="box"><div class="form" style="margin-bottom:10px"><input class="w" id="pq" placeholder="بحث..." oninput="renderProds()"></div><table id="prods"></table></div>
+</section>
+
+<section id="cust" class="hidden">
+  <div class="box"><form class="form" id="cf"><input class="w" name="name" placeholder="اسم الزبون *" required><input name="phone" placeholder="الهاتف"><button class="pri">إضافة زبون</button></form></div>
+  <div class="cols"><div class="box"><table id="custs"></table></div><div class="box" id="stmt"><h3>كشف الحساب</h3><p style="color:var(--mut)">اختر زبوناً</p></div></div>
+</section>
+
+<section id="sales" class="hidden">
+  <div class="form box">من <input type="date" id="sfrom"> إلى <input type="date" id="sto"> <button class="pri" onclick="loadSales()">عرض</button></div>
+  <div class="cols"><div class="box"><table id="salesT"></table></div><div class="box" id="saleD"><h3>تفاصيل الفاتورة</h3></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>Math.round(n||0).toLocaleString("en-US")+" د.ع";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const M={cash:"نقدي",card:"بطاقة",credit:"آجل"};
+async function api(url,opt={}){const r=await fetch(url,{...opt,headers:{"Content-Type":"application/json"},body:opt.body&&JSON.stringify(opt.body)});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||"خطأ");return j}
+function toast(m,err){const t=document.createElement("div");t.className="toast"+(err?" err":"");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
+const run=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message,1)}};
+
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.t));
+  ({dash:loadDash,prod:loadProds,cust:loadCusts,sales:loadSales})[b.dataset.t]()});
+const today=new Date().toISOString().slice(0,10);["from","to","sfrom","sto"].forEach(i=>$(i).value=today);
+
+/* reports */
+const loadDash=run(async()=>{const r=await api(`/api/reports/summary?from=${$("from").value}&to=${$("to").value}`),t=r.totals;
+  $("kpis").innerHTML=[["عدد الفواتير",t.count,1],["إجمالي المبيعات",t.total],["صافي الربح",r.profit],["نقدي",t.cash],["بطاقة",t.card],["آجل",t.credit],["الخصومات",t.discount],["إجمالي الديون",r.debtTotal]]
+    .map(([k,v,n])=>`<div class="kpi"><span>${k}</span><b>${n?v:fmt(v)}</b></div>`).join("");
+  $("top").innerHTML="<tr><th>المنتج</th><th>الكمية</th><th>المبيعات</th></tr>"+r.top.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${fmt(x.total)}</td></tr>`).join("");
+  $("low").innerHTML="<tr><th>المنتج</th><th>المخزون</th></tr>"+r.lowStock.map(x=>`<tr><td>${esc(x.name)}</td><td class="low">${x.stock}</td></tr>`).join("")});
+
+/* products */
+let PRODS=[],CATS=[];
+const loadProds=run(async()=>{CATS=await api("/api/categories");$("pcat").innerHTML=CATS.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  PRODS=await api("/api/products");renderProds()});
+function renderProds(){const q=$("pq").value.trim();
+  $("prods").innerHTML="<tr><th></th><th>الباركود</th><th>الاسم</th><th>السعر</th><th>الكلفة</th><th>المخزون</th><th></th></tr>"+
+  PRODS.filter(p=>!q||p.name.includes(q)||(p.barcode||"").includes(q)).map(p=>`<tr><td>${esc(p.icon)}</td><td>${esc(p.barcode)}</td><td>${esc(p.name)}</td><td>${fmt(p.price)}</td><td>${fmt(p.cost)}</td>
+   <td class="${p.stock<=10?"low":""}">${p.stock}</td><td><button onclick="editP(${p.id})">تعديل</button> <button class="dng" onclick="delP(${p.id})">حذف</button></td></tr>`).join("")}
+function editP(id){const p=PRODS.find(x=>x.id===id),f=$("pf");Object.keys(p).forEach(k=>{if(f[k])f[k].value=p[k]??""});$("pfTitle").textContent="تعديل: "+p.name;scrollTo(0,0)}
+function resetPF(){$("pf").reset();$("pf").id.value="";$("pfTitle").textContent="إضافة منتج"}
+$("pf").onsubmit=run(async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));
+  await api(b.id?"/api/products/"+b.id:"/api/products",{method:b.id?"PUT":"POST",body:b});toast("تم الحفظ");resetPF();loadProds()});
+const delP=run(async id=>{if(!confirm("حذف المنتج؟"))return;await api("/api/products/"+id,{method:"DELETE"});loadProds()});
+
+/* customers */
+const loadCusts=run(async()=>{const c=await api("/api/customers");
+  $("custs").innerHTML="<tr><th>الزبون</th><th>الهاتف</th><th>الدين</th><th></th></tr>"+c.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td>
+   <td class="${x.balance?"low":""}">${fmt(x.balance)}</td><td><button onclick="stmt(${x.id})">كشف</button> ${x.balance?`<button class="pri" onclick="pay(${x.id},${x.balance})">تسديد</button>`:""}</td></tr>`).join("")});
+$("cf").onsubmit=run(async e=>{e.preventDefault();await api("/api/customers",{method:"POST",body:Object.fromEntries(new FormData(e.target))});e.target.reset();toast("تمت الإضافة");loadCusts()});
+const pay=run(async(id,bal)=>{const a=prompt(`المبلغ المسدد (الدين ${fmt(bal)}):`,bal);if(!a)return;
+  await api(`/api/customers/${id}/pay`,{method:"POST",body:{amount:+a}});toast("تم التسديد");loadCusts();stmt(id)});
+const stmt=run(async id=>{const s=await api(`/api/customers/${id}/statement`);
+  $("stmt").innerHTML=`<h3>كشف حساب: ${esc(s.customer.name)} — الدين ${fmt(s.customer.balance)}</h3>
+   <h4 style="margin:8px 0">مشتريات آجلة</h4><table><tr><th>فاتورة</th><th>التاريخ</th><th>المبلغ</th></tr>${s.sales.map(x=>`<tr><td>#${x.id}</td><td>${x.created_at}</td><td>${fmt(x.total)}</td></tr>`).join("")}</table>
+   <h4 style="margin:8px 0">تسديدات</h4><table><tr><th>التاريخ</th><th>المبلغ</th></tr>${s.payments.map(x=>`<tr><td>${x.created_at}</td><td>${fmt(x.amount)}</td></tr>`).join("")}</table>`});
+
+/* sales */
+const loadSales=run(async()=>{const s=await api(`/api/sales?from=${$("sfrom").value}&to=${$("sto").value}`);
+  $("salesT").innerHTML="<tr><th>#</th><th>التاريخ</th><th>الدفع</th><th>الإجمالي</th><th></th></tr>"+s.map(x=>`<tr><td>${x.id}</td><td>${x.created_at}</td>
+   <td>${M[x.method]}${x.customer?" — "+esc(x.customer):""}</td><td>${fmt(x.total)}</td><td><button onclick="showSale(${x.id})">عرض</button></td></tr>`).join("")});
+const showSale=run(async id=>{const s=await api("/api/sales/"+id);
+  $("saleD").innerHTML=`<h3>فاتورة #${s.id} — ${s.created_at}</h3><table><tr><th>الصنف</th><th>كمية</th><th>سعر</th><th>مجموع</th></tr>
+   ${s.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${fmt(i.price)}</td><td>${fmt(i.price*i.qty)}</td></tr>`).join("")}</table>
+   <p style="margin:10px 0">المجموع ${fmt(s.subtotal)} · الخصم ${fmt(s.discount)} · <b>الإجمالي ${fmt(s.total)}</b> · ${M[s.method]}</p>
+   <button class="dng" onclick="refund(${s.id})">↩ إرجاع الفاتورة كاملة</button>`});
+const refund=run(async id=>{if(!confirm("إرجاع الفاتورة؟ سيُعاد المخزون ويُخصم الدين."))return;
+  await api(`/api/sales/${id}/refund`,{method:"POST"});toast("تم الإرجاع");$("saleD").innerHTML="<h3>تفاصيل الفاتورة</h3>";loadSales()});
+loadDash();
+</script>
+</body>
+</html>
