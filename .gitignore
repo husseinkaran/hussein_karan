@@ -1,3 +1,4 @@
 pos/pos.db*
 node_modules/
 pos/uploads/
+*.zip
