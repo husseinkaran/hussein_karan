@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/logo.webp">
 <title>Nashwan POS — الإدارة</title>
 <style>
 :root{--bg:#0d1424;--panel:#131c2e;--card:#18233a;--line:#243150;--txt:#e6ebf5;--mut:#8a96b0;--acc:#2ecc8f;--err:#ef5a5a;--warn:#f0a63a}
@@ -33,12 +34,15 @@ input,select{background:var(--bg);border:1px solid var(--line);color:var(--txt);
 </head>
 <body>
 <header>
-  <div class="logo">Nashwan <b>POS</b></div>
+  <div class="logo"><img src="/logo.webp" alt="" style="width:38px;height:38px;border-radius:8px;vertical-align:middle;margin-inline-end:8px">Nashwan <b>POS</b></div>
   <button class="tab on" data-t="dash">📊 التقارير</button>
   <button class="tab" data-t="prod">📦 المنتجات</button>
   <button class="tab" data-t="cust">👥 الزبائن والديون</button>
   <button class="tab" data-t="sales">🧾 الفواتير</button>
-  <a class="pos" href="/">🛒 الكاشير</a>
+  <button class="tab" data-t="users">🔐 المستخدمون</button>
+  <span id="who" style="margin-inline-start:auto;color:var(--mut);font-size:13px"></span>
+  <a class="pos" style="margin-inline-start:0" href="/">🛒 الكاشير</a>
+  <button class="dng" onclick="logout()">⎋ خروج</button>
 </header>
 <main>
 <section id="dash">
@@ -68,12 +72,24 @@ input,select{background:var(--bg);border:1px solid var(--line);color:var(--txt);
   <div class="form box">من <input type="date" id="sfrom"> إلى <input type="date" id="sto"> <button class="pri" onclick="loadSales()">عرض</button></div>
   <div class="cols"><div class="box"><table id="salesT"></table></div><div class="box" id="saleD"><h3>تفاصيل الفاتورة</h3></div></div>
 </section>
+<section id="users" class="hidden">
+  <div class="cols">
+  <div class="box"><h3>إضافة مستخدم</h3><form class="form" id="uf">
+    <input name="username" placeholder="اسم الدخول (إنجليزي) *" required><input name="name" placeholder="الاسم الظاهر *" required>
+    <input name="password" type="password" placeholder="كلمة المرور (6+) *" required minlength="6">
+    <select name="role"><option value="cashier">كاشير</option><option value="admin">مدير</option></select><button class="pri">إضافة</button></form></div>
+  <div class="box"><h3>تغيير كلمة مروري</h3><form class="form" id="mf">
+    <input name="old" type="password" placeholder="الحالية" required><input name="new" type="password" placeholder="الجديدة (6+)" required minlength="6"><button class="pri">تغيير</button></form></div>
+  </div>
+  <div class="box"><table id="usersT"></table></div>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id), fmt=n=>Math.round(n||0).toLocaleString("en-US")+" د.ع";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const M={cash:"نقدي",card:"بطاقة",credit:"آجل"};
 async function api(url,opt={}){const r=await fetch(url,{...opt,headers:{"Content-Type":"application/json"},body:opt.body&&JSON.stringify(opt.body)});
+  if(r.status===401){location.href="/login.html";return new Promise(()=>{})}
   const j=await r.json();if(!r.ok)throw new Error(j.error||"خطأ");return j}
 function toast(m,err){const t=document.createElement("div");t.className="toast"+(err?" err":"");t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
 const run=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message,1)}};
@@ -81,7 +97,7 @@ const run=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message,1)}};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
   document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!==b.dataset.t));
-  ({dash:loadDash,prod:loadProds,cust:loadCusts,sales:loadSales})[b.dataset.t]()});
+  ({dash:loadDash,prod:loadProds,cust:loadCusts,sales:loadSales,users:loadUsers})[b.dataset.t]()});
 const today=new Date().toISOString().slice(0,10);["from","to","sfrom","sto"].forEach(i=>$(i).value=today);
 
 /* reports */
@@ -128,6 +144,21 @@ const showSale=run(async id=>{const s=await api("/api/sales/"+id);
    <button class="dng" onclick="refund(${s.id})">↩ إرجاع الفاتورة كاملة</button>`});
 const refund=run(async id=>{if(!confirm("إرجاع الفاتورة؟ سيُعاد المخزون ويُخصم الدين."))return;
   await api(`/api/sales/${id}/refund`,{method:"POST"});toast("تم الإرجاع");$("saleD").innerHTML="<h3>تفاصيل الفاتورة</h3>";loadSales()});
+/* users */
+const R={admin:"مدير",cashier:"كاشير"};let ME=null;
+const loadUsers=run(async()=>{const u=await api("/api/users");
+  $("usersT").innerHTML="<tr><th>اسم الدخول</th><th>الاسم</th><th>الصلاحية</th><th>الحالة</th><th></th></tr>"+u.map(x=>`<tr><td>${esc(x.username)}</td><td>${esc(x.name)}</td>
+   <td>${R[x.role]}</td><td>${x.active?"فعّال":"<span class=low>معطّل</span>"}</td><td>${x.id===ME.id?"(أنت)":`
+   <button onclick="setRole(${x.id},'${x.role==="admin"?"cashier":"admin"}')">اجعله ${R[x.role==="admin"?"cashier":"admin"]}</button>
+   <button onclick="resetPw(${x.id})">كلمة مرور جديدة</button>
+   <button class="${x.active?"dng":"pri"}" onclick="setActive(${x.id},${x.active?0:1})">${x.active?"تعطيل":"تفعيل"}</button>`}</td></tr>`).join("")});
+const setRole=run(async(id,role)=>{await api("/api/users/"+id,{method:"PUT",body:{role}});loadUsers()});
+const setActive=run(async(id,active)=>{await api("/api/users/"+id,{method:"PUT",body:{active}});loadUsers()});
+const resetPw=run(async id=>{const p=prompt("كلمة المرور الجديدة (6 أحرف على الأقل):");if(!p)return;await api("/api/users/"+id,{method:"PUT",body:{password:p}});toast("تم التغيير")});
+$("uf").onsubmit=run(async e=>{e.preventDefault();await api("/api/users",{method:"POST",body:Object.fromEntries(new FormData(e.target))});e.target.reset();toast("تمت الإضافة");loadUsers()});
+$("mf").onsubmit=run(async e=>{e.preventDefault();await api("/api/me/password",{method:"POST",body:Object.fromEntries(new FormData(e.target))});e.target.reset();toast("تم تغيير كلمة المرور")});
+const logout=run(async()=>{await api("/api/logout",{method:"POST"});location.href="/login.html"});
+run(async()=>{ME=await api("/api/me");$("who").textContent="👤 "+ME.name})();
 loadDash();
 </script>
 </body>

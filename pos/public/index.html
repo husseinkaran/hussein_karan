@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/logo.webp">
 <title>Nashwan POS — الكاشير</title>
 <style>
 :root{--bg:#0d1424;--panel:#131c2e;--card:#18233a;--line:#243150;--txt:#e6ebf5;--mut:#8a96b0;--acc:#2ecc8f;--acc2:#1fa874;--warn:#f0a63a;--err:#ef5a5a}
@@ -79,11 +80,13 @@ body{grid-template-columns:1fr 400px}main{grid-column:1}aside{grid-column:2;bord
 </head>
 <body>
 <header>
-  <div class="logo">Nashwan <b>POS</b></div>
+  <div class="logo"><img src="/logo.webp" alt="" style="width:38px;height:38px;border-radius:8px;vertical-align:middle;margin-inline-end:8px">Nashwan <b>POS</b></div>
   <div class="clock" id="clock"></div>
   <div class="search">🔍<input id="q" placeholder="بحث بالاسم أو الباركود... (F2)" autocomplete="off"></div>
   <span class="scan-ind" id="scanInd">▮▮▮ الماسح جاهز</span>
-  <a href="/admin.html" style="color:var(--acc);text-decoration:none;border:1px solid var(--line);padding:8px 14px;border-radius:10px">⚙ الإدارة</a>
+  <span id="who" style="font-size:13px;color:var(--mut)"></span>
+  <a id="adminLink" class="hidden" href="/admin.html" style="color:var(--acc);text-decoration:none;border:1px solid var(--line);padding:8px 14px;border-radius:10px">⚙ الإدارة</a>
+  <button onclick="logout()" style="border:1px solid var(--line);padding:8px 12px;border-radius:10px;color:var(--err)">⎋ خروج</button>
 </header>
 
 <main>
@@ -134,6 +137,7 @@ body{grid-template-columns:1fr 400px}main{grid-column:1}aside{grid-column:2;bord
 const $=id=>document.getElementById(id), fmt=n=>Math.round(n||0).toLocaleString("en-US")+" د.ع";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function api(url,opt={}){const r=await fetch(url,{...opt,headers:{"Content-Type":"application/json"},body:opt.body&&JSON.stringify(opt.body)});
+  if(r.status===401){location.href="/login.html";return new Promise(()=>{})}
   const j=await r.json();if(!r.ok)throw new Error(j.error||"خطأ");return j}
 let PRODUCTS=[],CATS=[],cart=[],method="cash",cat="all";
 
@@ -249,7 +253,8 @@ function flash(){const s=$("scanInd");s.classList.add("on");s.textContent="✔ �
 $("q").oninput=renderGrid;
 
 const tick=()=>$("clock").textContent=new Date().toLocaleString("en-GB",{dateStyle:"short",timeStyle:"short"});tick();setInterval(tick,1000);
-(async()=>{try{CATS=await api("/api/categories");renderCats();await loadProducts();renderCart();fillCust();refreshHeldCount();$("q").focus()}
+async function logout(){await api("/api/logout",{method:"POST"});location.href="/login.html"}
+(async()=>{try{const me=await api("/api/me");$("who").textContent="👤 "+me.name;$("adminLink").classList.toggle("hidden",me.role!=="admin");CATS=await api("/api/categories");renderCats();await loadProducts();renderCart();fillCust();refreshHeldCount();$("q").focus()}
   catch(e){toast("تعذر الاتصال بالخادم — شغّل: node server.js",1)}})();
 </script>
 </body>

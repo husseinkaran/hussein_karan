@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/logo.webp">
+<title>Nashwan POS — تسجيل الدخول</title>
+<style>
+:root{--bg:#0d1424;--panel:#131c2e;--line:#243150;--txt:#e6ebf5;--mut:#8a96b0;--acc:#e2b23c;--err:#ef5a5a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,"Segoe UI",sans-serif}
+body{background:radial-gradient(circle at 30% 20%,#3a2a08 0,var(--bg) 55%);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center}
+.card{width:360px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 20px 60px #0008}
+.brand{display:block;width:170px;height:170px;margin:-10px auto 8px;border-radius:16px;object-fit:cover}
+.logo{text-align:center;font-size:28px;font-weight:800}.logo b{color:var(--acc)}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin:6px 0 26px}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
+input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px;font-size:15px;outline:none}
+input:focus{border-color:var(--acc)}
+.pw{position:relative}.pw button{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mut);cursor:pointer;font-size:16px}
+.go{width:100%;margin-top:24px;background:var(--acc);color:#1a1200;border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:800;cursor:pointer}
+.go:disabled{opacity:.5}
+.err{color:var(--err);font-size:13px;margin-top:14px;text-align:center;min-height:18px}
+.foot{text-align:center;color:var(--mut);font-size:11px;margin-top:20px}
+</style>
+</head>
+<body>
+<form class="card" id="f">
+  <img src="/logo.webp" alt="COBRA Software Solutions" class="brand">
+  <div class="logo">Nashwan <b>POS</b></div>
+  <div class="sub">سجّل الدخول للمتابعة</div>
+  <label for="u">اسم المستخدم</label>
+  <input id="u" autocomplete="username" required autofocus>
+  <label for="p">كلمة المرور</label>
+  <div class="pw"><input id="p" type="password" autocomplete="current-password" required><button type="button" id="eye" aria-label="إظهار كلمة المرور">👁</button></div>
+  <button class="go" id="go">دخول</button>
+  <div class="err" id="err" role="alert"></div>
+  <div class="foot">Powered by COBRA Software Solutions</div>
+</form>
+<script>
+const $=id=>document.getElementById(id);
+$("eye").onclick=()=>{$("p").type=$("p").type==="password"?"text":"password"};
+$("f").onsubmit=async e=>{
+  e.preventDefault();$("go").disabled=true;$("err").textContent="";
+  try{
+    const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("u").value,password:$("p").value})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error);
+    location.href=j.role==="admin"?"/admin.html":"/";
+  }catch(err){$("err").textContent=err.message||"تعذر الاتصال بالخادم";$("p").select()}
+  finally{$("go").disabled=false}
+};
+</script>
+</body>
+</html>
