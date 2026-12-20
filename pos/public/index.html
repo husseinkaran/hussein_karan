@@ -23,6 +23,7 @@ main{grid-column:1;grid-row:2;order:2;padding:16px;overflow:auto}
 .cat.on{background:var(--acc);color:#062;border-color:var(--acc);font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .p{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.p .img img{max-width:100%;max-height:100%;object-fit:contain}
 .p .img{height:80px;background:#f3f5f9;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:42px}
 .p .n{font-size:13px;font-weight:700;min-height:34px}
 .p .m{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.p .m b{color:var(--txt)}
@@ -151,7 +152,7 @@ $("cats").onclick=e=>{const b=e.target.closest(".cat");if(b){cat=b.dataset.c;ren
 function renderGrid(){
   const q=$("q").value.trim();
   const list=PRODUCTS.filter(p=>(cat==="all"||p.category===cat)&&(!q||p.name.includes(q)||(p.barcode||"").includes(q)));
-  $("grid").innerHTML=list.map(p=>`<div class="p ${p.stock<=0?"out":""}"><div class="img">${esc(p.icon)}</div><div class="n">${esc(p.name)}</div>
+  $("grid").innerHTML=list.map(p=>`<div class="p ${p.stock<=0?"out":""}"><div class="img">${p.image?`<img src="${esc(p.image)}" alt="" loading="lazy">`:esc(p.icon)}</div><div class="n">${esc(p.name)}</div>
    <div class="m"><b>${fmt(p.price)}</b><span>مخزون ${p.stock}</span></div><button data-id="${p.id}">إضافة</button></div>`).join("")||`<p class="empty">لا توجد نتائج</p>`;
 }
 $("grid").onclick=e=>{const b=e.target.closest("button[data-id]");if(b)add(PRODUCTS.find(p=>p.id==b.dataset.id))};

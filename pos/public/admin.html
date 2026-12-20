@@ -30,6 +30,7 @@ input,select{background:var(--bg);border:1px solid var(--line);color:var(--txt);
 .toast{position:fixed;bottom:20px;left:20px;background:var(--card);border:1px solid var(--acc);padding:10px 16px;border-radius:10px}
 .toast.err{border-color:var(--err)}
 .hidden{display:none}
+.thumb{width:44px;height:44px;object-fit:contain;background:#f3f5f9;border-radius:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -59,6 +60,8 @@ input,select{background:var(--bg);border:1px solid var(--line);color:var(--txt);
       <input name="price" type="number" min="0" placeholder="سعر البيع *" required><input name="cost" type="number" min="0" placeholder="الكلفة">
       <input name="stock" type="number" min="0" placeholder="المخزون"><select name="category" id="pcat"></select>
       <input name="icon" placeholder="رمز 📦" style="width:70px">
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)">🖼 صورة <input type="file" id="pimg" accept="image/png,image/jpeg,image/webp" style="width:190px"></label>
+      <img id="pprev" class="thumb hidden" alt="">
       <button class="pri">حفظ</button><button type="button" onclick="resetPF()">جديد</button></form></div>
   <div class="box"><div class="form" style="margin-bottom:10px"><input class="w" id="pq" placeholder="بحث..." oninput="renderProds()"></div><table id="prods"></table></div>
 </section>
@@ -113,12 +116,19 @@ const loadProds=run(async()=>{CATS=await api("/api/categories");$("pcat").innerH
   PRODS=await api("/api/products");renderProds()});
 function renderProds(){const q=$("pq").value.trim();
   $("prods").innerHTML="<tr><th></th><th>الباركود</th><th>الاسم</th><th>السعر</th><th>الكلفة</th><th>المخزون</th><th></th></tr>"+
-  PRODS.filter(p=>!q||p.name.includes(q)||(p.barcode||"").includes(q)).map(p=>`<tr><td>${esc(p.icon)}</td><td>${esc(p.barcode)}</td><td>${esc(p.name)}</td><td>${fmt(p.price)}</td><td>${fmt(p.cost)}</td>
-   <td class="${p.stock<=10?"low":""}">${p.stock}</td><td><button onclick="editP(${p.id})">تعديل</button> <button class="dng" onclick="delP(${p.id})">حذف</button></td></tr>`).join("")}
-function editP(id){const p=PRODS.find(x=>x.id===id),f=$("pf");Object.keys(p).forEach(k=>{if(f[k])f[k].value=p[k]??""});$("pfTitle").textContent="تعديل: "+p.name;scrollTo(0,0)}
-function resetPF(){$("pf").reset();$("pf").id.value="";$("pfTitle").textContent="إضافة منتج"}
+  PRODS.filter(p=>!q||p.name.includes(q)||(p.barcode||"").includes(q)).map(p=>`<tr><td>${p.image?`<img class="thumb" src="${esc(p.image)}" alt="">`:esc(p.icon)}</td><td>${esc(p.barcode)}</td><td>${esc(p.name)}</td><td>${fmt(p.price)}</td><td>${fmt(p.cost)}</td>
+   <td class="${p.stock<=10?"low":""}">${p.stock}</td><td><button onclick="editP(${p.id})">تعديل</button> ${p.image?`<button onclick="delImg(${p.id})">إزالة الصورة</button>`:""} <button class="dng" onclick="delP(${p.id})">حذف</button></td></tr>`).join("")}
+function editP(id){const p=PRODS.find(x=>x.id===id),f=$("pf");Object.keys(p).forEach(k=>{if(f[k])f[k].value=p[k]??""});$("pfTitle").textContent="تعديل: "+p.name;$("pprev").src=p.image||"";$("pprev").classList.toggle("hidden",!p.image);scrollTo(0,0)}
+function resetPF(){$("pf").reset();$("pprev").classList.add("hidden");$("pf").id.value="";$("pfTitle").textContent="إضافة منتج"}
 $("pf").onsubmit=run(async e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.target));
-  await api(b.id?"/api/products/"+b.id:"/api/products",{method:b.id?"PUT":"POST",body:b});toast("تم الحفظ");resetPF();loadProds()});
+  delete b.pimg;const r=await api(b.id?"/api/products/"+b.id:"/api/products",{method:b.id?"PUT":"POST",body:b});
+  const file=$("pimg").files[0];if(file)await api(`/api/products/${b.id||r.id}/image`,{method:"POST",body:{dataUrl:await shrink(file)}});toast("تم الحفظ");resetPF();loadProds()});
+// resize to max 600px and re-encode to keep uploads small
+function shrink(file){return new Promise((ok,bad)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,600/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(img.src);ok(c.toDataURL("image/webp",0.85))};img.onerror=()=>bad(new Error("ملف صورة غير صالح"));img.src=URL.createObjectURL(file)})}
+$("pimg").onchange=()=>{const f=$("pimg").files[0];if(f){$("pprev").src=URL.createObjectURL(f);$("pprev").classList.remove("hidden")}};
+const delImg=run(async id=>{await api(`/api/products/${id}/image`,{method:"DELETE"});loadProds()});
 const delP=run(async id=>{if(!confirm("حذف المنتج؟"))return;await api("/api/products/"+id,{method:"DELETE"});loadProds()});
 
 /* customers */

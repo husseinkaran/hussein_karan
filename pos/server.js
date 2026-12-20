@@ -71,6 +71,11 @@ function sessionUser(req) {
 }
 const loginTries = new Map(); // ip -> [count, firstTs]
 
+// migration: product image column + uploads folder
+if (!db.prepare("PRAGMA table_info(products)").all().some(c => c.name === "image")) db.exec("ALTER TABLE products ADD COLUMN image TEXT");
+const UPLOADS = process.env.UPLOADS_DIR || path.join(__dirname, "uploads");
+fs.mkdirSync(UPLOADS, { recursive: true });
+
 function tx(fn) { db.exec("BEGIN"); try { const r = fn(); db.exec("COMMIT"); return r; } catch (e) { db.exec("ROLLBACK"); throw e; } }
 class HttpError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
 const int = (v, name, min = 0) => { const n = Number(v); if (!Number.isInteger(n) || n < min) throw new HttpError(400, `قيمة غير صالحة: ${name}`); return n; };
@@ -139,6 +144,24 @@ route("POST", "/api/products", (_, __, b) => {
 route("PUT", "/api/products/:id", (_, p, b) => {
   try { db.prepare("UPDATE products SET barcode=?,name=?,price=?,cost=?,stock=?,category=?,icon=? WHERE id=?").run(...prodFields(b), int(p.id,"id")); return { ok: true }; }
   catch (e) { if (/UNIQUE/.test(e.message)) throw new HttpError(409, "الباركود مستخدم مسبقاً"); throw e; } });
+// image upload as data URL (png/jpeg/webp, max 2 MB)
+route("POST", "/api/products/:id/image", (_, p, b) => {
+  const id = int(p.id,"id"), prod = db.prepare("SELECT * FROM products WHERE id=?").get(id);
+  if (!prod) throw new HttpError(404, "منتج غير موجود");
+  const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(b.dataUrl||""));
+  if (!m) throw new HttpError(400, "الصورة يجب أن تكون PNG أو JPG أو WEBP");
+  const buf = Buffer.from(m[2], "base64"); if (buf.length > 2 * 1024 * 1024) throw new HttpError(413, "حجم الصورة أكبر من 2MB");
+  const name = `p${id}-${crypto.randomBytes(6).toString("hex")}.${m[1] === "jpeg" ? "jpg" : m[1]}`;
+  fs.writeFileSync(path.join(UPLOADS, name), buf);
+  if (prod.image) fs.rm(path.join(UPLOADS, path.basename(prod.image)), () => {});
+  db.prepare("UPDATE products SET image=? WHERE id=?").run("/uploads/" + name, id);
+  return { image: "/uploads/" + name };
+});
+route("DELETE", "/api/products/:id/image", (_, p) => {
+  const id = int(p.id,"id"), prod = db.prepare("SELECT image FROM products WHERE id=?").get(id);
+  if (prod?.image) fs.rm(path.join(UPLOADS, path.basename(prod.image)), () => {});
+  db.prepare("UPDATE products SET image=NULL WHERE id=?").run(id); return { ok: true };
+});
 route("DELETE", "/api/products/:id", (_, p) => { db.prepare("UPDATE products SET active=0 WHERE id=?").run(int(p.id,"id")); return { ok: true }; });
 
 route("GET", "/api/customers", () => db.prepare("SELECT * FROM customers ORDER BY balance DESC, name").all(), "any");
@@ -223,7 +246,7 @@ route("GET", "/api/reports/summary", (q) => {
 });
 
 // ---------- server ----------
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png" };
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png" };
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname.startsWith("/api/")) {
@@ -237,7 +260,7 @@ const server = http.createServer(async (req, res) => {
     try {
       let body = {};
       if (req.method === "POST" || req.method === "PUT") {
-        let raw = ""; for await (const c of req) { raw += c; if (raw.length > 1e6) throw new HttpError(413, "طلب كبير"); }
+        let raw = ""; for await (const c of req) { raw += c; if (raw.length > 3e6) throw new HttpError(413, "طلب كبير"); }
         body = raw ? JSON.parse(raw) : {};
       }
       send(200, r.h(Object.fromEntries(url.searchParams), url.pathname.match(r.re).groups || {}, body, ctx));
@@ -251,8 +274,10 @@ const server = http.createServer(async (req, res) => {
     if (!u) { res.writeHead(302, { Location: "/login.html" }); return res.end(); }
     if (page === "/admin.html" && u.role !== "admin") { res.writeHead(302, { Location: "/" }); return res.end(); }
   }
-  const file = path.join(__dirname, "public", url.pathname === "/" ? "index.html" : path.normalize(url.pathname));
-  if (!file.startsWith(path.join(__dirname, "public"))) { res.writeHead(403); return res.end(); }
+  const isUpload = url.pathname.startsWith("/uploads/");
+  const root = isUpload ? UPLOADS : path.join(__dirname, "public");
+  const file = isUpload ? path.join(UPLOADS, path.basename(url.pathname)) : path.join(root, url.pathname === "/" ? "index.html" : path.normalize(url.pathname));
+  if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => { if (err) { res.writeHead(404); return res.end("Not found"); }
     res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" }); res.end(data); });
 });
