@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مشغّل البث</title>
+<script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<style>
+  body { margin:0; font-family: system-ui, sans-serif; background:#111; color:#eee;
+         display:flex; flex-direction:column; align-items:center; padding:20px; gap:12px; }
+  h1 { font-size:1.3rem; margin:0; }
+  .bar { display:flex; gap:8px; width:100%; max-width:900px; }
+  input { flex:1; padding:10px; border-radius:8px; border:1px solid #444; background:#222; color:#eee; direction:ltr; }
+  button { padding:10px 18px; border:0; border-radius:8px; background:#2a7; color:#fff; cursor:pointer; }
+  video { width:100%; max-width:900px; background:#000; border-radius:8px; }
+  #msg { min-height:1.2em; color:#f88; }
+</style>
+</head>
+<body>
+  <h1>مشغّل البث المباشر</h1>
+  <div class="bar">
+    <input id="url" placeholder="الصق رابط البث هنا (http://.../user/pass/id)">
+    <button id="play">تشغيل</button>
+  </div>
+  <video id="video" controls autoplay></video>
+  <div id="msg"></div>
+
+<script>
+const video = document.getElementById('video');
+const msg = document.getElementById('msg');
+const input = document.getElementById('url');
+let player = null;
+
+input.value = localStorage.getItem('streamUrl') || '';
+
+function stop() {
+  if (player) { try { player.destroy(); } catch (e) {} player = null; }
+  video.removeAttribute('src'); video.load();
+}
+
+document.getElementById('play').onclick = () => {
+  const url = input.value.trim();
+  msg.textContent = '';
+  if (!url) { msg.textContent = 'اكتب الرابط أولاً'; return; }
+  localStorage.setItem('streamUrl', url);
+  stop();
+
+  if (url.includes('.m3u8')) {
+    if (window.Hls && Hls.isSupported()) {
+      player = new Hls(); player.loadSource(url); player.attachMedia(video);
+      player.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) msg.textContent = 'خطأ: ' + d.details; });
+    } else { video.src = url; }
+  } else if (window.mpegts && mpegts.getFeatureList().mseLivePlayback) {
+    player = mpegts.createPlayer({ type: 'mpegts', isLive: true, url });
+    player.attachMediaElement(video);
+    player.load();
+    player.on(mpegts.Events.ERROR, (t, d) => { msg.textContent = 'خطأ: ' + t + ' ' + d; });
+  } else {
+    video.src = url;
+  }
+  video.play().catch(() => {});
+};
+</script>
+</body>
+</html>
