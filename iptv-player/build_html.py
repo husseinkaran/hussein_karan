@@ -64,7 +64,7 @@ swap("محفوظة على جهازك فقط.`", "محفوظة بهذا المت�
 swap("'القنوات تنحفظ على جهازك فقط.'", "'القنوات تنحفظ بهذا المتصفح فقط.'")
 for font in ("font-ar.woff2", "font-la.woff2"):
     swap("url(/%s)" % font, "url(data:font/woff2;base64,%s)" % base64.b64encode(read("static/" + font, "rb")).decode())
-for name in ("hls.min.js", "mpegts.js"):
+for name in ("themes.js", "hls.min.js", "mpegts.js"):
     code = re.sub(r"</(script)", r"<\\/\1", read("static/" + name), flags=re.I)
     swap('<script src="/%s"></script>' % name, "<script>" + code + "</script>")
 swap("<title>", "<!-- Includes hls.js and mpegts.js (Apache-2.0) and the Alexandria font (OFL-1.1). "

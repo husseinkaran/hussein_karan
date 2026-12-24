@@ -23,6 +23,7 @@ from urllib.parse import parse_qs, quote, urljoin, urlsplit
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
+    "/themes.js": ("themes.js", "text/javascript; charset=utf-8"),
     "/hls.min.js": ("hls.min.js", "text/javascript; charset=utf-8"),
     "/font-ar.woff2": ("font-ar.woff2", "font/woff2"),
     "/font-la.woff2": ("font-la.woff2", "font/woff2"),
