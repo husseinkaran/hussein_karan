@@ -419,7 +419,7 @@ $('mLink').onclick = () => mode(false); $('mText').onclick = () => mode(true); $
 $('refresh').onclick = async () => { if (await busy($('refresh'), 'جاري التحديث…', () => api('/api/source', {}))) $('dlg').close(); };
 $('clear').onclick = async () => {
   if (!confirm('تحذف القنوات والمفضلة من هذا الجهاز؟')) return;
-  if (await busy($('clear'), 'جاري الحذف…', () => api('/api/clear', {}))) end();
+  if (await busy($('clear'), 'جاري الحذف…', async () => { await api('/api/clear', {}); view = 'home'; group = ''; $('q').value = ''; })) end();
 };
 $('settings').onclick = openSettings;
 $('close').onclick = () => $('dlg').close();
