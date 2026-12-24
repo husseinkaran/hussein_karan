@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COBRA TV</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Alexandria;src:url(/font-ar.woff2) format("woff2");font-weight:100 900;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Alexandria;src:url(/font-la.woff2) format("woff2");font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+
+:root{--bg:#070605;--panel:#0f0d09;--line:#6b4d14;--soft:#2e230d;--gold:#f0b535;--pale:#ffe39a;--text:#fff;--dim:#c4b896;--ink:#1a1102;--bad:#ffb0a0;--live:#e30613;--field:#0c0a07;--tile:#1b1428;--tile2:#0b0a10;--wash:#3a2706}
+:root{--shine:linear-gradient(180deg,color-mix(in srgb,var(--gold),#fff 38%),var(--gold) 50%,color-mix(in srgb,var(--gold),#000 32%));color-scheme:dark}
+#g stop:first-child{stop-color:color-mix(in srgb,var(--gold),#fff 45%)}#g stop:nth-child(2){stop-color:var(--gold)}#g stop:last-child{stop-color:color-mix(in srgb,var(--gold),#000 50%)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:90px}
+body{margin:0;background:radial-gradient(ellipse 60% 50% at 100% 0,var(--wash) 0,transparent 70%),radial-gradient(ellipse 50% 40% at 0 100%,var(--wash) 0,transparent 70%),var(--bg);color:var(--text);font:400 14px/1.5 Alexandria,"Segoe UI",Tahoma,sans-serif;display:grid;grid-template:auto 1fr/236px minmax(0,1fr);grid-template-areas:"head head" "side main";min-height:100dvh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:10px;padding:6px 14px;min-height:44px}
+button:hover{border-color:var(--gold)}
+button.main{background:var(--shine);border-color:color-mix(in srgb,var(--gold),#fff 45%);color:var(--ink);font-weight:700;box-shadow:0 0 18px color-mix(in srgb,var(--gold) 33%,transparent)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--pale);outline-offset:2px}
+input,textarea{width:100%;min-height:44px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+textarea{min-height:110px;resize:vertical;white-space:pre;overflow:auto}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t{line-height:1.75;padding-bottom:1px;unicode-bidi:plaintext;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header{grid-area:head;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;height:76px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin:0;width:300px;font-size:1.65rem;font-weight:800;font-style:italic;line-height:1.05;white-space:nowrap}
+.brand svg{width:66px;height:68px;flex:none}
+.brand b{background:var(--shine);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-size:.95rem;font-weight:500;color:var(--pale)}
+nav{display:flex;flex:1;justify-content:center;gap:4px}
+nav button{display:flex;align-items:center;gap:10px;border-color:transparent;white-space:nowrap;padding:6px 16px}
+nav button svg{color:var(--gold)}
+nav [aria-pressed=true],#groups [aria-pressed=true]{background:var(--shine);color:var(--ink);font-weight:700;box-shadow:0 0 16px color-mix(in srgb,var(--gold) 40%,transparent)}
+[aria-pressed=true] svg{color:var(--ink)!important}
+#groups [aria-pressed=true] .ico{background:none;color:var(--ink)}
+.find{position:relative;width:278px;flex:none}
+.find input{border-radius:22px;border-color:var(--line);padding-right:46px;text-align:right}
+.find svg{position:absolute;right:14px;top:11px;pointer-events:none}
+.lang{display:flex;align-items:center;gap:6px;color:var(--pale)}
+#settings,#look{width:44px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+#menu{display:none}
+aside{grid-area:side;padding:20px 0 20px 14px}
+.stick{position:sticky;top:96px;max-height:calc(100dvh - 116px);overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--panel),var(--bg));box-shadow:inset 0 0 24px color-mix(in srgb,var(--gold) 10%,transparent)}
+#groups button{display:flex;align-items:center;gap:14px;width:100%;border-color:transparent;padding:5px 14px;min-height:38px;text-align:left}
+#groups .home{min-height:48px;font-size:1rem}
+#groups button:hover:not([aria-pressed=true]){background:color-mix(in srgb,var(--gold) 12%,transparent)}
+#groups .ico{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:8px;background:var(--soft);color:var(--gold);font-weight:700}
+#groups .t{flex:1}
+#groups small{color:inherit;opacity:.7}
+#groups details{border-top:1px solid var(--line);padding:6px 0}
+#groups summary{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 16px;font-weight:600;cursor:pointer;list-style:none}
+#groups summary::-webkit-details-marker{display:none}
+#groups summary svg:first-child{color:var(--gold)}
+#groups summary span{flex:1;unicode-bidi:plaintext;text-align:left}
+#groups summary svg:last-child{width:16px;transition:transform .2s}
+#groups details:not([open]) summary svg:last-child{transform:rotate(-90deg)}
+.promo{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 12px;font-size:.75rem}
+.promo svg{width:52px;height:54px;flex:none}.promo b{display:block;font-size:1.15rem;font-style:italic;color:var(--gold)}
+main{grid-area:main;min-width:0;padding:0 14px 28px 10px}
+.stage{border:1px solid var(--gold);border-top-color:var(--line);border-radius:0 0 18px 18px;overflow:hidden;background:#000;box-shadow:0 0 26px color-mix(in srgb,var(--gold) 20%,transparent)}
+.hero{position:relative;height:350px;isolation:isolate;overflow:hidden}
+#art{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to left,color-mix(in srgb,var(--bg) 95%,transparent) 12%,color-mix(in srgb,var(--bg) 69%,transparent) 34%,transparent 52%)}
+.info{position:absolute;right:64px;top:0;bottom:0;width:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center}
+.badge{color:#fff;background:var(--live);border-radius:12px;padding:3px 14px;font-weight:700;font-size:1.15rem}
+.badge::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-right:8px}
+#ht{font-size:1.6rem;font-weight:700;line-height:1.35;margin:0;unicode-bidi:plaintext;max-width:100%;overflow-wrap:anywhere}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;width:100%}
+.vs svg{display:block;margin:0 auto 4px;width:74px;height:84px}
+.vs b,.mid i{font-style:italic;font-weight:900;background:var(--shine);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 8px}
+.vs b{font-size:3.6rem;line-height:1.1}
+.vs span{font-size:1.15rem;font-weight:600}
+#hp{margin:0;unicode-bidi:plaintext}
+#watch{width:278px;max-width:100%;min-height:50px;font-size:1.25rem}
+.arrow{position:absolute;top:50%;translate:0 -50%;width:46px;height:46px;padding:0;border-radius:50%;background:color-mix(in srgb,var(--bg) 65%,transparent);border-color:var(--gold);display:grid;place-items:center}
+#hPrev{left:16px}#hNext{right:14px}
+#dots{position:absolute;bottom:4px;left:50%;translate:-50% 0;display:flex}
+#dots button{border:0;padding:0;width:24px;min-height:32px;display:grid;place-items:center}
+#dots button::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--dim)}
+#dots [aria-pressed=true]::after{background:var(--gold)}
+.screen{position:relative;aspect-ratio:16/9;max-height:calc(100dvh - 190px);width:100%}
+video{width:100%;height:100%;display:block}
+#msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;color:#fff;background:#0c0a07}
+#msg p{margin:0;max-width:44ch;unicode-bidi:plaintext}
+#msg.bad p{color:var(--bad)}
+.bar{direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--line);background:var(--panel)}
+#title{font-weight:700}
+.bar div{display:flex;gap:8px;flex:none}
+section.part{margin-top:8px;border-top:1px solid var(--line);padding-top:2px}
+.top{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 4px}
+.top>svg{color:var(--gold);width:28px;height:28px}
+.top h2{font-size:1.15rem;margin:0;flex:1;unicode-bidi:plaintext;text-align:left}
+.top p{color:var(--dim);margin:0;unicode-bidi:plaintext}
+.top button{border:0;color:var(--gold);padding:0 6px;font-weight:600;display:flex;align-items:center;gap:6px;flex:none}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+#list.home,.row{display:grid;grid-auto-flow:column;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;grid-template-columns:none}
+#list.home{grid-auto-columns:calc((100% - 98px)/8)}
+#list li,.row>*{position:relative;min-width:0;scroll-snap-align:start}
+.pick{width:100%;height:94px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-color:var(--gold);border-radius:12px;overflow:hidden;background:linear-gradient(135deg,var(--c1,var(--tile)),var(--tile2) 75%)}
+.pick:hover,#list li.now .pick{box-shadow:0 0 0 2px var(--gold),0 0 18px color-mix(in srgb,var(--gold) 40%,transparent)}
+.logo{width:100%;height:46px;display:grid;place-items:center;overflow:hidden}
+.logo img{width:100%;height:46px;object-fit:contain}
+.logo b{max-width:100%;font-size:1.12rem;font-weight:800;font-style:italic}
+.name{max-width:100%;font-size:.8rem}
+.on{font-size:.8rem;display:flex;align-items:center;gap:6px}
+.on::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--live)}
+.on.vod::before{background:var(--gold)}
+.star{position:absolute;top:0;right:0;border:0;width:36px;min-height:36px;padding:0;font-size:1.05rem;color:var(--pale);opacity:.75}
+.star[aria-pressed=true]{opacity:1;color:var(--gold)}
+#matches{grid-auto-columns:calc((100% - 42px)/4)}
+.match{height:142px;border:1px solid var(--gold);border-radius:14px;overflow:hidden;padding:7px 12px;display:grid;grid-template:auto 1fr auto/1fr auto 1fr;align-items:center;justify-items:center;text-align:center;background:radial-gradient(ellipse at 0 40%,var(--c1),transparent 60%),radial-gradient(ellipse at 100% 40%,var(--c2),transparent 60%),var(--tile2)}
+.match h3{grid-column:1/-1;margin:0;font-size:.85rem;font-weight:600;max-width:100%}
+.match svg{width:40px;height:46px;display:block;margin:0 auto}
+.match>div{max-width:100%;font-size:.8rem}.match .mid{font-size:.95rem;font-weight:600}
+.mid i{display:block;font-size:1.4rem;line-height:1.3}
+.match button{grid-column:1/-1;min-height:30px;padding:2px 20px;border-radius:15px;border-color:var(--gold);color:var(--pale);font-weight:600;background:var(--soft)}
+#events{grid-auto-columns:calc((100% - 60px)/6)}
+#events button{height:90px;padding:8px;border-radius:12px;border-color:var(--gold);font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(115deg,transparent 40%,#ffffff1c 50%,transparent 60%),linear-gradient(135deg,var(--c1),var(--tile2))}
+#events svg{width:34px;height:34px;color:var(--pale)}
+.none{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px;border:1px dashed var(--line);border-radius:14px;color:var(--dim);direction:rtl}
+#more{display:block;margin:16px auto 0}
+dialog{direction:rtl;background:var(--panel);color:var(--text);border:1px solid var(--gold);border-radius:16px;padding:24px;width:min(620px,calc(100vw - 32px))}
+dialog::backdrop{background:#000b}
+dialog h2{margin:0 0 8px;font-size:1.3rem}
+dialog p{margin:0 0 12px;color:var(--dim)}
+dialog label{display:block;margin:0 0 4px}
+.modes,.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.modes [aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:700}
+#err{color:var(--bad);min-height:1.5em;margin:8px 0}
+.acts{margin:0}
+@media(max-width:1450px){nav button{padding:6px 9px;gap:7px}.brand{width:auto;font-size:1.3rem}.brand svg{width:54px;height:56px}.find{width:210px}#list.home{grid-auto-columns:calc((100% - 70px)/6)}#matches{grid-auto-columns:calc((100% - 28px)/3)}#events{grid-auto-columns:calc((100% - 42px)/4)}.lang{display:none}}
+@media(max-width:1180px){header{height:auto;flex-wrap:wrap;padding:8px 14px;position:static}nav{order:3;flex-basis:100%;overflow-x:auto;justify-content:flex-start}.find{flex:1}.stick{top:12px;max-height:calc(100dvh - 24px)}.info{right:56px;width:340px}.vs b{font-size:2.6rem}}
+@media(max-width:820px){
+ body{grid-template:auto auto 1fr/minmax(0,1fr);grid-template-areas:"head" "side" "main"}
+ #menu{display:grid;place-items:center;width:44px;padding:0}
+ .brand{flex:1;font-size:1.1rem}.brand small{font-size:.7rem}.brand svg{width:42px;height:44px}
+ .find{order:2;flex-basis:100%}
+ aside{padding:10px 12px;display:none}aside.open{display:block}.stick{position:static;max-height:none}
+ main{padding:0 12px 28px}
+ .hero{height:430px}#art{height:58%;object-position:35% 50%}
+ .hero::after{background:linear-gradient(to top,var(--bg) 46%,transparent 75%)}
+ .info{inset:auto 12px 34px;width:auto;gap:5px}.vs svg{width:50px;height:56px}#ht{font-size:1.25rem}.vs b{font-size:2rem}.vs span{font-size:1rem}
+ .arrow{top:26%}
+ #list{grid-template-columns:1fr 1fr}#list.home{grid-auto-columns:42%}#matches{grid-auto-columns:82%}#events{grid-auto-columns:44%}
+ .bar{flex-wrap:wrap}.bar button{padding:6px 12px}
+}
+@media(prefers-reduced-motion:no-preference){.badge::before{animation:p 1.6s infinite}@keyframes p{50%{opacity:.25}}}
+
+:root:not([data-theme=gold]) .pick,:root:not([data-theme=gold]) #events button{background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 30%,var(--tile)),var(--tile2) 85%)}
+:root[data-scheme=light]{color-scheme:light}
+[data-scheme=light] .match{background:radial-gradient(ellipse at 0 40%,color-mix(in srgb,var(--c1) 28%,transparent),transparent 60%),radial-gradient(ellipse at 100% 40%,color-mix(in srgb,var(--c2) 28%,transparent),transparent 60%),#fff}
+[data-scheme=light] .pick,[data-scheme=light] #events button{background:linear-gradient(135deg,var(--tile),#fff 85%)}
+[data-card=tile] .pick,[data-card=tile] #events button{border-radius:4px;border-color:var(--line);border-bottom:4px solid var(--gold)}
+[data-card=tile] .match{border-radius:4px;border-color:var(--line);border-top:4px solid var(--gold)}
+[data-card=tile] .match button,[data-card=tile] .badge{border-radius:4px}
+[data-card=circle] #list.home{grid-auto-columns:calc((100% - 126px)/10)}
+[data-card=circle] #list:not(.home){grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
+[data-card=circle] #list li{display:grid;justify-items:center;padding-top:3px}
+[data-card=circle] .pick{width:112px;height:112px;border-radius:50%;border-width:3px;padding:10px}
+[data-card=circle] .logo b{font-size:.82rem;white-space:normal;line-height:1.35;text-align:center;max-height:2.7em}
+[data-card=circle] .match{border-radius:28px}
+[data-card=circle] #events button{border-radius:45px}
+[data-card=circle] .star{right:4px;top:-2px}
+#looks{width:min(980px,calc(100vw - 32px))}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+#grid button{padding:0;overflow:hidden;text-align:center;border-width:2px}
+#grid button svg{display:block;width:100%;height:92px}
+#grid button span{display:block;padding:8px}
+#grid [aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+@media(min-width:821px){
+ [data-hero=left] .info{right:auto;left:64px}
+ [data-hero=left] .hero::after{background:linear-gradient(to right,color-mix(in srgb,var(--bg) 95%,transparent) 12%,color-mix(in srgb,var(--bg) 69%,transparent) 34%,transparent 52%)}
+ [data-hero=center] .hero{height:400px}[data-hero=center] .info{right:auto;left:50%;translate:-50% 0;padding-bottom:22px}
+ [data-hero=center] .hero::after{background:radial-gradient(ellipse 34% 90% at 50% 50%,color-mix(in srgb,var(--bg) 88%,transparent) 45%,transparent)}
+ [data-side=right] body{grid-template-columns:minmax(0,1fr) 236px;grid-template-areas:"head head" "main side"}
+ [data-side=right] aside{padding:20px 14px 20px 0}[data-side=right] main{padding:0 10px 28px 14px}
+ [data-side=rail] body{grid-template-columns:86px minmax(0,1fr)}
+ [data-side=rail] #groups :is(.t,small),[data-side=rail] #groups summary :is(span,svg:last-child),[data-side=rail] .promo span{display:none}
+ [data-side=rail] #groups button,[data-side=rail] #groups summary,[data-side=rail] .promo{justify-content:center;padding-inline:0}
+ [data-side=rail] .stick{scrollbar-width:none}
+ [data-side=top] body{grid-template:auto 1fr/minmax(0,1fr);grid-template-areas:"head" "main"}
+ [data-side=top] #menu{display:grid;place-items:center;width:44px;padding:0;flex:none}
+ [data-side=top] aside{display:none;position:fixed;left:0;top:76px;z-index:6;width:260px}[data-side=top] aside.open{display:block}
+ [data-side=top] main{padding:0 20px 28px}[data-side=top] .stage{margin-inline:-20px;border-inline:0;border-radius:0}[data-side=top] .hero{height:400px}
+}
+@media(max-width:1450px) and (min-width:821px){[data-card=circle] #list.home{grid-auto-columns:126px}}
+@media(max-width:820px){[data-card=circle] #list.home{grid-auto-columns:124px}[data-hero=left] #art{object-position:80% 50%}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#ffe08a"/><stop offset=".5" stop-color="#dd9f27"/><stop offset="1" stop-color="#7a4a08"/></linearGradient><symbol id="cobra" viewBox="0 0 100 100"><path d="M18 92q-8-16 14-18 34-4 52 2 14 6 6 16-6 7-36 7-28 0-36-7Z" fill="url(#g)"/><path d="M26 88q26 7 54-1M24 80q28 8 58 0" stroke="#5a3606" stroke-width="2" fill="none"/><path d="M48 3C28 5 16 20 17 38c1 17 13 27 22 34 5 4 5 7 2 12h22c-3-5-2-9 3-13 10-8 19-18 18-34C83 18 69 1 48 3Z" fill="url(#g)"/><path d="M40 34c-7 4-11 10-13 16 5 9 11 14 17 19 4 4 4 9 3 14h11c-1-6 0-11 4-15 6-5 11-10 14-18-3-7-7-12-13-16Z" fill="#241503"/><path d="M36 50h31M38 57h28M42 64h21M46 71h13M47 78h11" stroke="#e9ad38" stroke-width="3.4"/><path d="M50 8C38 8 30 15 31 25c1 6 6 9 9 14 3 6 5 10 11 10s8-4 11-10c3-5 8-8 8-14C70 15 62 8 50 8Z" fill="#ffe39a"/><path d="M50 8c-4 10-4 18 1 27 4-9 4-17-1-27Z" fill="#c98a1c"/><path d="M34 23l13 6-3 4q-7-2-10-10ZM67 23l-13 6 3 4q7-2 10-10Z" fill="#1c1303"/><circle cx="42" cy="29" r="1.6" fill="#ff3b30"/><circle cx="59" cy="29" r="1.6" fill="#ff3b30"/><path d="M44 42q7 5 13 0M50 48v9m0 0-4 6m4-6 4 6" stroke="#b3131f" stroke-width="2" fill="none"/><path d="M22 28q3-12 13-18M79 28q-3-12-14-18" stroke="#fff3c8" stroke-width="2" fill="none" opacity=".7"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M6 9v11h4v-6h4v6h4V9"/></symbol><symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 8 4 3-1.5 4.5h-5L8 11ZM12 3v5M20.5 10 16 11M17.5 19l-3-3.5M6.500 19l3-3.500M3.500 10 8 11"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2ZM17 9h3v8a2 2 0 0 1-2 2M7 8h7M7 12h3M12 12h2M7 15h7"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4M10 11l5 2.500-5 2.500Z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 3 2.700 5.800 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.800Z"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 13h3v6H5a1 1 0 0 1-1-1ZM20 13h-3v6h2a1 1 0 0 0 1-1ZM19 19q-1 2-5 2"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q8 9 0 18M12 3q-8 9 0 18"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21q1-7 8-7t8 7"/></symbol><symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0ZM7 6H4q0 5 4 5M17 6h3q0 5-4 5M12 15v4M8 20h8"/></symbol><symbol id="i-tools" viewBox="0 0 24 24"><path d="m4 20 9-9M14 4a5 5 0 0 0 6 6l-3 3-6-6ZM5 4l4 4M15 15l5 5"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-look" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18q3 0 2-3t2-3h2q3 0 3-3a9 9 0 0 0-9-9Z"/><circle cx="7.500" cy="11" r="1"/><circle cx="11" cy="7.500" r="1"/><circle cx="16" cy="9" r="1"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol></defs></svg>
+<header>
+  <button id="menu" aria-label="القائمة" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <h1 class="brand"><svg aria-hidden="true"><use href="#cobra"/></svg><span><b>COBRA TV</b><small>LIVE SPORTS</small></span></h1>
+  <nav aria-label="الأقسام"><button data-view="home"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>الرئيسية</button><button id="goM"><svg class="i" aria-hidden="true"><use href="#i-ball"/></svg>المباريات</button><button id="goN"><svg class="i" aria-hidden="true"><use href="#i-news"/></svg>الأخبار</button><button data-view="all"><svg class="i" aria-hidden="true"><use href="#i-tv"/></svg>القنوات</button><button data-view="fav"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>المفضلة</button><button id="goH"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>الدعم</button></nav>
+  <div class="find"><input id="q" type="search" dir="rtl" placeholder="ابحث عن قناة أو مباراة..." aria-label="ابحث عن قناة أو مباراة"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></div>
+  <button id="look" aria-label="التصاميم" title="التصاميم"><svg class="i" aria-hidden="true"><use href="#i-look"/></svg></button>
+  <span class="lang">AR <svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span>
+  <button id="settings" aria-label="إدارة القنوات" title="إدارة القنوات"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></button>
+</header>
+<aside><div class="stick"><div id="groups"></div>
+  <div class="promo"><svg aria-hidden="true"><use href="#cobra"/></svg><span><b>COBRA TV</b>شاهد بأعلى جودة</span></div></div></aside>
+<main>
+  <section class="stage" id="stage" aria-label="المشاهدة">
+    <div class="hero" id="hero">
+      <svg id="art" class="gold" viewBox="0 0 1420 372" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0b1420"/><stop offset=".6" stop-color="#1c1a1c"/><stop offset="1" stop-color="#2b1b08"/></linearGradient>
+<radialGradient id="flare"><stop stop-color="#fff6d8" stop-opacity=".85"/><stop offset=".25" stop-color="#ffd479" stop-opacity=".35"/><stop offset="1" stop-color="#ffb52b" stop-opacity="0"/></radialGradient>
+<pattern id="crowd" width="13" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#d8a94c"/><circle cx="9" cy="7" r="1.5" fill="#5c6f8a"/></pattern>
+<linearGradient id="streak"><stop stop-color="#ffb52b" stop-opacity="0"/><stop offset=".5" stop-color="#ffe39a"/><stop offset="1" stop-color="#ffb52b" stop-opacity="0"/></linearGradient></defs>
+<rect width="1420" height="372" fill="url(#sky)"/><path d="M0 60Q500 160 1420 40V240Q600 270 0 230Z" fill="#17130f"/><path d="M0 60Q500 160 1420 40V240Q600 270 0 230Z" fill="url(#crowd)" opacity=".5"/>
+<path d="M0 62Q500 162 1420 42M0 128Q500 206 1420 118" stroke="#cfd9e6" stroke-opacity=".5" stroke-width="5" fill="none"/><path d="M0 230Q600 270 1420 240V372H0Z" fill="#17260f"/>
+<g><circle cx="60" cy="42" r="6" fill="#fff8e0"/><circle cx="60" cy="57" r="6" fill="#fff8e0"/><circle cx="82" cy="39" r="6" fill="#fff8e0"/><circle cx="82" cy="54" r="6" fill="#fff8e0"/><circle cx="104" cy="36" r="6" fill="#fff8e0"/><circle cx="104" cy="51" r="6" fill="#fff8e0"/><circle cx="126" cy="33" r="6" fill="#fff8e0"/><circle cx="126" cy="48" r="6" fill="#fff8e0"/><circle cx="330" cy="64" r="6" fill="#fff8e0"/><circle cx="330" cy="79" r="6" fill="#fff8e0"/><circle cx="352" cy="61" r="6" fill="#fff8e0"/><circle cx="352" cy="76" r="6" fill="#fff8e0"/><circle cx="374" cy="58" r="6" fill="#fff8e0"/><circle cx="374" cy="73" r="6" fill="#fff8e0"/><circle cx="396" cy="55" r="6" fill="#fff8e0"/><circle cx="396" cy="70" r="6" fill="#fff8e0"/><circle cx="620" cy="62" r="6" fill="#fff8e0"/><circle cx="620" cy="77" r="6" fill="#fff8e0"/><circle cx="642" cy="59" r="6" fill="#fff8e0"/><circle cx="642" cy="74" r="6" fill="#fff8e0"/><circle cx="664" cy="56" r="6" fill="#fff8e0"/><circle cx="664" cy="71" r="6" fill="#fff8e0"/><circle cx="686" cy="53" r="6" fill="#fff8e0"/><circle cx="686" cy="68" r="6" fill="#fff8e0"/><circle cx="880" cy="48" r="6" fill="#fff8e0"/><circle cx="880" cy="63" r="6" fill="#fff8e0"/><circle cx="902" cy="45" r="6" fill="#fff8e0"/><circle cx="902" cy="60" r="6" fill="#fff8e0"/><circle cx="924" cy="42" r="6" fill="#fff8e0"/><circle cx="924" cy="57" r="6" fill="#fff8e0"/><circle cx="946" cy="39" r="6" fill="#fff8e0"/><circle cx="946" cy="54" r="6" fill="#fff8e0"/></g><g fill="url(#flare)"><circle cx="95" cy="48" r="150"/><circle cx="365" cy="68" r="130"/><circle cx="655" cy="66" r="130"/><circle cx="915" cy="52" r="150"/></g>
+<g transform="translate(205 82) scale(1.0)"><path d="M-70 82c-28 8-40 34-46 74l-12 114h38l20-100ZM70 82c28 8 40 34 46 74l12 114H90L70 170Z" fill="#b9bcc4"/><path d="M-118 150l-8 130h36l12-120ZM118 150l8 130H90L78 160Z" fill="#7a4c30"/><path d="M-26 66h52v-40h-52Z" fill="#7a4c30"/><path d="M-34 62C-60 70-84 76-88 96L-74 330H74L88 96C84 76 60 70 34 62 18 76-18 76-34 62Z" fill="#f4f4f2"/><path d="M-88 96-74 330H-30C-54 250-58 160-50 72ZM88 96 74 330H30C54 250 58 160 50 72Z" fill="#b9bcc4" opacity=".75"/><path d="M-36 60q36 26 72 0l3 9q-39 27-78 0Z" fill="#b8862b"/><text y="118" text-anchor="middle" font-size="21" font-weight="800" letter-spacing="2" fill="#b8862b">COBRA</text><text y="222" text-anchor="middle" font-size="106" font-weight="900" fill="#b8862b">9</text><ellipse cx="-39" cy="8" rx="8" ry="13" fill="#7a4c30"/><ellipse cx="39" cy="8" rx="8" ry="13" fill="#7a4c30"/><path d="M-36 0Q-34 48 0 52 34 48 36 0Z" fill="#7a4c30"/><path d="M-39 12C-46-42-22-56 0-56S46-42 39 12Q22 36 0 36T-39 12Z" fill="#16100b"/><path d="M88 96 74 330M-88 96-74 330" stroke="#ffd36b" stroke-width="3" opacity=".7" fill="none"/></g><g transform="translate(710 82) scale(1.0)"><path d="M-70 82c-28 8-40 34-46 74l-12 114h38l20-100ZM70 82c28 8 40 34 46 74l12 114H90L70 170Z" fill="#3f7fb5"/><path d="M-118 150l-8 130h36l12-120ZM118 150l8 130H90L78 160Z" fill="#e0ac86"/><path d="M-26 66h52v-40h-52Z" fill="#e0ac86"/><path d="M-34 62C-60 70-84 76-88 96L-74 330H74L88 96C84 76 60 70 34 62 18 76-18 76-34 62Z" fill="#7cc0ee"/><path d="M-88 96-74 330H-30C-54 250-58 160-50 72ZM88 96 74 330H30C54 250 58 160 50 72Z" fill="#3f7fb5" opacity=".75"/><path d="M-36 60q36 26 72 0l3 9q-39 27-78 0Z" fill="#ffffff"/><text y="118" text-anchor="middle" font-size="21" font-weight="800" letter-spacing="2" fill="#ffffff">COBRA</text><text y="222" text-anchor="middle" font-size="106" font-weight="900" fill="#ffffff">11</text><ellipse cx="-39" cy="8" rx="8" ry="13" fill="#e0ac86"/><ellipse cx="39" cy="8" rx="8" ry="13" fill="#e0ac86"/><path d="M-36 0Q-34 48 0 52 34 48 36 0Z" fill="#e0ac86"/><path d="M-39 12C-46-42-22-56 0-56S46-42 39 12Q30 40 14 40L8 74H-8L-14 40Q-30 40-39 12Z" fill="#c9a24a"/><rect x="-11" y="32" width="22" height="8" rx="3" fill="#111"/><path d="M88 96 74 330M-88 96-74 330" stroke="#ffd36b" stroke-width="3" opacity=".7" fill="none"/></g><g transform="translate(458 96) scale(1.12)"><path d="M-70 82c-28 8-40 34-46 74l-12 114h38l20-100ZM70 82c28 8 40 34 46 74l12 114H90L70 170Z" fill="#8b0b1b"/><path d="M-118 150l-8 130h36l12-120ZM118 150l8 130H90L78 160Z" fill="#a8693f"/><path d="M-26 66h52v-40h-52Z" fill="#a8693f"/><path d="M-34 62C-60 70-84 76-88 96L-74 330H74L88 96C84 76 60 70 34 62 18 76-18 76-34 62Z" fill="#d3142a"/><path d="M-88 96-74 330H-30C-54 250-58 160-50 72ZM88 96 74 330H30C54 250 58 160 50 72Z" fill="#8b0b1b" opacity=".75"/><path d="M-36 60q36 26 72 0l3 9q-39 27-78 0Z" fill="#ffe39a"/><text y="118" text-anchor="middle" font-size="21" font-weight="800" letter-spacing="2" fill="#ffe39a">COBRA</text><text y="222" text-anchor="middle" font-size="106" font-weight="900" fill="#ffe39a">10</text><ellipse cx="-39" cy="8" rx="8" ry="13" fill="#a8693f"/><ellipse cx="39" cy="8" rx="8" ry="13" fill="#a8693f"/><path d="M-36 0Q-34 48 0 52 34 48 36 0Z" fill="#a8693f"/><g fill="#1a120c"><circle r="46" cy="-14"/><circle cx="-38" cy="-26" r="18"/><circle cx="38" cy="-26" r="18"/><circle cx="-22" cy="-52" r="18"/><circle cx="22" cy="-52" r="18"/><circle cy="-60" r="18"/><circle cx="-42" cy="2" r="14"/><circle cx="42" cy="2" r="14"/></g><path d="M88 96 74 330M-88 96-74 330" stroke="#ffd36b" stroke-width="3" opacity=".7" fill="none"/></g>
+<g fill="none" stroke="url(#streak)" stroke-width="3"><path d="M0 330Q300 250 720 352"/><path d="M0 352Q420 290 1000 366"/><path d="M880 372Q1200 250 1420 30"/><path d="M960 372Q1240 270 1420 90" stroke-width="1.5"/></g>
+<g fill="#ffcf5c"><circle cx="0" cy="150" r="1.0" opacity="0.40"/><circle cx="137" cy="221" r="1.7" opacity="0.52"/><circle cx="274" cy="292" r="2.4" opacity="0.64"/><circle cx="411" cy="363" r="1.0" opacity="0.76"/><circle cx="548" cy="219" r="1.7" opacity="0.88"/><circle cx="685" cy="290" r="2.4" opacity="0.40"/><circle cx="822" cy="361" r="1.0" opacity="0.52"/><circle cx="959" cy="217" r="1.7" opacity="0.64"/><circle cx="1096" cy="288" r="2.4" opacity="0.76"/><circle cx="1233" cy="359" r="1.0" opacity="0.88"/><circle cx="1370" cy="215" r="1.7" opacity="0.40"/><circle cx="87" cy="286" r="2.4" opacity="0.52"/><circle cx="224" cy="357" r="1.0" opacity="0.64"/><circle cx="361" cy="213" r="1.7" opacity="0.76"/><circle cx="498" cy="284" r="2.4" opacity="0.88"/><circle cx="635" cy="355" r="1.0" opacity="0.40"/><circle cx="772" cy="211" r="1.7" opacity="0.52"/><circle cx="909" cy="282" r="2.4" opacity="0.64"/><circle cx="1046" cy="353" r="1.0" opacity="0.76"/><circle cx="1183" cy="209" r="1.7" opacity="0.88"/><circle cx="1320" cy="280" r="2.4" opacity="0.40"/><circle cx="37" cy="351" r="1.0" opacity="0.52"/><circle cx="174" cy="207" r="1.7" opacity="0.64"/><circle cx="311" cy="278" r="2.4" opacity="0.76"/><circle cx="448" cy="349" r="1.0" opacity="0.88"/><circle cx="585" cy="205" r="1.7" opacity="0.40"/><circle cx="722" cy="276" r="2.4" opacity="0.52"/><circle cx="859" cy="347" r="1.0" opacity="0.64"/><circle cx="996" cy="203" r="1.7" opacity="0.76"/><circle cx="1133" cy="274" r="2.4" opacity="0.88"/><circle cx="1270" cy="345" r="1.0" opacity="0.40"/><circle cx="1407" cy="201" r="1.7" opacity="0.52"/><circle cx="124" cy="272" r="2.4" opacity="0.64"/><circle cx="261" cy="343" r="1.0" opacity="0.76"/><circle cx="398" cy="199" r="1.7" opacity="0.88"/><circle cx="535" cy="270" r="2.4" opacity="0.40"/><circle cx="672" cy="341" r="1.0" opacity="0.52"/><circle cx="809" cy="197" r="1.7" opacity="0.64"/><circle cx="946" cy="268" r="2.4" opacity="0.76"/><circle cx="1083" cy="339" r="1.0" opacity="0.88"/><circle cx="1220" cy="195" r="1.7" opacity="0.40"/><circle cx="1357" cy="266" r="2.4" opacity="0.52"/><circle cx="74" cy="337" r="1.0" opacity="0.64"/><circle cx="211" cy="193" r="1.7" opacity="0.76"/><circle cx="348" cy="264" r="2.4" opacity="0.88"/><circle cx="485" cy="335" r="1.0" opacity="0.40"/><circle cx="622" cy="191" r="1.7" opacity="0.52"/><circle cx="759" cy="262" r="2.4" opacity="0.64"/><circle cx="896" cy="333" r="1.0" opacity="0.76"/><circle cx="1033" cy="189" r="1.7" opacity="0.88"/><circle cx="1170" cy="260" r="2.4" opacity="0.40"/><circle cx="1307" cy="331" r="1.0" opacity="0.52"/><circle cx="24" cy="187" r="1.7" opacity="0.64"/><circle cx="161" cy="258" r="2.4" opacity="0.76"/><circle cx="298" cy="329" r="1.0" opacity="0.88"/><circle cx="435" cy="185" r="1.7" opacity="0.40"/><circle cx="572" cy="256" r="2.4" opacity="0.52"/><circle cx="709" cy="327" r="1.0" opacity="0.64"/><circle cx="846" cy="183" r="1.7" opacity="0.76"/><circle cx="983" cy="254" r="2.4" opacity="0.88"/><circle cx="1120" cy="325" r="1.0" opacity="0.40"/><circle cx="1257" cy="181" r="1.7" opacity="0.52"/><circle cx="1394" cy="252" r="2.4" opacity="0.64"/><circle cx="111" cy="323" r="1.0" opacity="0.76"/><circle cx="248" cy="179" r="1.7" opacity="0.88"/><circle cx="385" cy="250" r="2.4" opacity="0.40"/><circle cx="522" cy="321" r="1.0" opacity="0.52"/><circle cx="659" cy="177" r="1.7" opacity="0.64"/><circle cx="796" cy="248" r="2.4" opacity="0.76"/><circle cx="933" cy="319" r="1.0" opacity="0.88"/></g></svg>
+      <div class="info"><span class="badge" id="live">LIVE</span><h2 id="ht"></h2><div class="vs" id="vs"></div><p id="hp"></p><button class="main" id="watch"></button></div>
+      <button class="arrow" id="hPrev" aria-label="السابق"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><button class="arrow" id="hNext" aria-label="التالي"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+      <div id="dots"></div>
+    </div>
+    <div id="playing" hidden>
+      <div class="screen"><video id="v" controls playsinline></video>
+        <div id="msg" role="status"><p></p><button id="retry" hidden>إعادة المحاولة</button></div></div>
+      <div class="bar"><span id="title" class="t"></span><div><button id="prev">السابقة</button><button id="next">التالية</button><button id="end">إيقاف</button></div></div>
+    </div>
+  </section>
+  <section class="part"><div class="top"><svg class="i" aria-hidden="true"><use href="#i-tv"/></svg><h2 id="heading"></h2><p id="count" role="status"></p><button id="allC">عرض الكل <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+  <ul id="list"></ul>
+  <button id="more" hidden>عرض المزيد</button></section>
+  <section class="part" id="mPart"><div class="top"><svg class="i" aria-hidden="true"><use href="#i-ball"/></svg><h2 id="mHead">المباريات القادمة</h2><button id="allM">عرض الكل <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button></div><div id="matches" class="row"></div></section>
+  <section class="part" id="ePart"><div class="top"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><h2>أبرز الأحداث</h2></div><div id="events" class="row"></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt">
+  <form id="form">
+    <h2 id="dt">إدارة القنوات</h2>
+    <p id="current"></p>
+    <div class="modes"><button type="button" id="mLink">رابط اشتراك</button><button type="button" id="mText">كتابة القنوات</button></div>
+    <div id="pLink"><label for="url">رابط M3U</label>
+      <input id="url" type="password" dir="ltr" autocomplete="off" placeholder="http://…/get.php?username=…"></div>
+    <div id="pText"><label for="text">كل قناة بسطر: الاسم | الرابط | التصنيف | رابط الشعار</label>
+      <textarea id="text" dir="ltr" spellcheck="false" placeholder="Channel 1 | http://… | Sport | https://…/logo.png"></textarea>
+      <p>التصنيف والشعار اختياريين. الحفظ يستبدل القائمة الحالية.</p></div>
+    <details id="extra"><summary>المباريات وصورة الواجهة</summary>
+      <label for="mt">كل مباراة بسطر: الفريق | الفريق | البطولة | الوقت | القناة</label>
+      <textarea id="mt" dir="auto" spellcheck="false" placeholder="ريال مدريد | ليفربول | دوري أبطال أوروبا | اليوم 10:00 مساءً | قناتي 1"></textarea>
+      <div class="modes"><button type="button" id="mSave">حفظ المباريات</button><button type="button" id="pic">صورة الواجهة</button><button type="button" id="picX">الصورة الأصلية</button><input type="file" id="picF" accept="image/*" hidden></div></details>
+    <p id="err" role="alert"></p>
+    <div class="acts"><button class="main" id="save">حفظ القنوات</button>
+      <button type="button" id="refresh">تحديث القائمة</button>
+      <button type="button" id="clear">حذف الكل</button>
+      <button type="button" id="close">إغلاق</button></div>
+  </form>
+</dialog>
+<dialog id="looks"><h2>اختار تصميم الواجهة</h2><div id="grid"></div><div class="acts"><button id="looksX">إغلاق</button></div></dialog>
+<dialog id="info"><h2 id="iT"></h2><p id="iP" style="white-space:pre-line"></p><div class="acts"><button class="main" id="iGo"></button><button id="iX">إغلاق</button></div></dialog>
+<script src="/themes.js"></script>
+<script src="/hls.min.js"></script>
+<script src="/mpegts.js"></script>
+<script>
+const $ = id => document.getElementById(id), v = $('v');
+let items = [], total = 0, view = 'home', group = '', manual = false, now = null, player = null, turn = 0, seq = 0, state = {};
+
+async function api(path, body) {
+  let r;
+  try {
+    r = await fetch(path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {});
+  } catch { throw new Error('السيرفر متوقف. شغّل server.py من جديد.'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'صار خطأ غير متوقع');
+  return d;
+}
+function say(text, bad) {
+  $('msg').hidden = !text;
+  $('msg').className = bad ? 'bad' : '';
+  $('msg').firstElementChild.textContent = text || '';
+  $('retry').hidden = !bad || !now;
+}
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS(s.namespaceURI, 'use'); s.classList.add('i'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#i-' + n); s.append(u); return s; };
+const hue = t => { let h = 7; for (const ch of t) h = (h * 31 + ch.codePointAt(0)) % 360; return h; };
+const tint = (t, l = 26) => `hsl(${hue(t)} 60% ${l}%)`;
+function row(c) {
+  const li = el('li'), pick = el('button', 'pick'), logo = el('span', 'logo'), star = el('button', 'star'), word = el('b', 't', c.name);
+  li.dataset.id = c.id; li.classList.toggle('now', now?.id === c.id); pick.title = c.name; pick.style.setProperty('--c1', tint(c.group));
+  logo.append(word); pick.append(logo);
+  if (c.logo) {
+    const img = new Image(), name = el('span', 'name t', c.name); img.loading = 'lazy'; img.alt = ''; img.referrerPolicy = 'no-referrer';
+    img.onerror = () => { logo.replaceChildren(word); name.remove(); }; img.src = c.logo; logo.replaceChildren(img); pick.append(name);
+  }
+  pick.append(el('span', c.kind === 'file' ? 'on vod' : 'on', c.kind === 'file' ? 'VOD' : 'LIVE')); pick.onclick = () => play(c);
+  const paint = () => { star.textContent = c.fav ? '★' : '☆'; star.setAttribute('aria-pressed', c.fav); star.setAttribute('aria-label', 'مفضلة: ' + c.name); };
+  star.onclick = async () => {
+    try { await api('/api/favorite', {id: c.id, on: !c.fav}); c.fav = !c.fav; paint(); if (view !== 'all') load(); }
+    catch (e) { $('count').textContent = e.message; }
+  };
+  paint(); li.append(pick, star); return li;
+}
+async function load(more) {
+  const mine = ++seq;
+  const p = new URLSearchParams({q: $('q').value, group, fav: view === 'fav' ? 1 : 0, home: view === 'home' ? 1 : 0, offset: more ? items.length : 0});
+  try {
+    const d = await api('/api/channels?' + p);
+    if (mine !== seq) return;
+    items = more ? items.concat(d.items) : d.items; total = d.total;
+    if (!more) $('list').replaceChildren();
+    $('list').className = view === 'home' ? 'home' : '';
+    $('list').append(...d.items.map(row));
+    $('more').hidden = items.length >= total;
+    $('count').textContent = total ? 'العدد: ' + total.toLocaleString('ar') : !state.ready ? 'أضف قنواتك حتى تظهر هنا.' :
+      view === 'fav' && !$('q').value ? 'اضغط النجمة يم أي قناة حتى تنضاف هنا.' : 'ماكو نتائج مطابقة.';
+    if (view === 'home') hero();
+    arrows(); mark();
+  } catch (e) { if (mine === seq) $('count').textContent = e.message; }
+}
+function arrows() {
+  const i = items.findIndex(c => c.id === now?.id);
+  $('prev').disabled = i < 1; $('next').disabled = i < 0 || i >= items.length - 1;
+}
+function step(n) { const c = items[items.findIndex(c => c.id === now?.id) + n]; if (c) play(c); }
+const DEFAULT_MATCHES = '';
+let matches = [], cup = '', slide = 0;
+function readMatches() {
+  let text = null; try { text = localStorage.getItem('matches'); } catch {}
+  $('mt').value = text ?? DEFAULT_MATCHES;
+  parseMatches();
+}
+function parseMatches() {
+  matches = $('mt').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(m => m[0] && m[1])
+    .map(([a, b, cup = '', time = '', channel = '']) => ({a, b, cup: cup || 'مباراة', time, channel}));
+}
+function crest(name) {
+  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), put = (t, o, text) => { const e = document.createElementNS(NS, t); for (const k in o) e.setAttribute(k, o[k]); if (text) e.textContent = text; s.append(e); };
+  s.setAttribute('viewBox', '0 0 60 68'); s.setAttribute('aria-hidden', 'true');
+  put('path', {d: 'M30 2 56 9V34Q54 56 30 66 6 56 4 34V9Z', fill: tint(name, 34), stroke: '#ffd978', 'stroke-width': 3});
+  put('path', {d: 'M30 4 54 11V34Q52 54 30 63Z', fill: tint(name, 48)});
+  put('text', {x: 30, y: 43, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#fff'}, [...name.replace(/^ال/, '')][0]);
+  return s;
+}
+const team = name => { const d = el('div'); d.append(crest(name), el('span', 't', name)); d.lastChild.style.display = 'block'; return d; };
+async function watch(m) {
+  $('info').close();
+  if (m.channel) {
+    const d = await api('/api/channels?' + new URLSearchParams({q: m.channel, group: '', fav: 0, home: 0, offset: 0}));
+    const c = d.items.find(c => c.name === m.channel) || d.items[0];
+    if (c) return play(c);
+  }
+  await go('all'); $('heading').scrollIntoView({block: 'center'});
+}
+function tell(title, text, label, job) { $('iT').textContent = title; $('iP').textContent = text; $('iGo').textContent = label; $('iGo').onclick = job; $('info').showModal(); }
+function hero() {
+  let last; try { last = localStorage.last; } catch {}
+  const n = Math.min(5, matches.length), c = view === 'home' && items.find(c => c.id === last) || items[0], m = matches[slide = n ? (slide + n) % n : 0];
+  $('hPrev').hidden = $('hNext').hidden = $('dots').hidden = n < 2;
+  $('dots').replaceChildren(...Array.from({length: n}, (_, i) => { const b = el('button'); b.setAttribute('aria-label', 'مباراة ' + (i + 1)); b.setAttribute('aria-pressed', i === slide); b.onclick = () => { slide = i; hero(); }; return b; }));
+  $('vs').hidden = !m; $('live').hidden = m ? !m.channel : !c || c.kind === 'file';
+  $('ht').textContent = m ? m.cup : c ? c.name : 'قنواتك بمكان واحد';
+  $('hp').textContent = m ? m.time : c ? c.group : 'أضف رابط اشتراكك أو اكتب قنواتك.';
+  if (m) $('vs').replaceChildren(team(m.a), el('b', '', 'VS'), team(m.b));
+  $('watch').textContent = m || c ? 'مشاهدة الآن' : 'إضافة القنوات';
+  $('watch').onclick = () => m ? watch(m) : c ? play(c) : openSettings();
+}
+function sports() {
+  const words = $('q').value.trim().toLowerCase(), shown = matches.filter(m => (!cup || m.cup === cup) && [m.a, m.b, m.cup].join(' ').toLowerCase().includes(words));
+  $('mHead').textContent = cup || 'المباريات القادمة'; $('allM').hidden = !cup;
+  $('matches').className = shown.length ? 'row' : 'none';
+  if (shown.length) $('matches').replaceChildren(...shown.map(m => {
+    const card = el('article', 'match'), mid = el('div', 'mid'), b = el('button', '', 'تفاصيل المباراة');
+    card.style.setProperty('--c1', tint(m.a)); card.style.setProperty('--c2', tint(m.b));
+    mid.append(el('i', '', 'VS'), el('span', 't', m.time));
+    b.onclick = () => tell(m.a + ' ضد ' + m.b, [m.cup, m.time, m.channel && 'القناة: ' + m.channel].filter(Boolean).join('\n'), 'مشاهدة الآن', () => watch(m));
+    card.append(el('h3', 't', m.cup), team(m.a), mid, team(m.b), b); return card;
+  }));
+  else { const b = el('button', '', 'إضافة المباريات'); b.onclick = () => openSettings(true); $('matches').replaceChildren(el('span', '', matches.length ? 'ماكو مباريات مطابقة.' : 'ما ضفت مباريات بعد.'), ...(matches.length ? [] : [b])); }
+  const cups = [...new Set(matches.map(m => m.cup))], hues = [225, 285, 35, 205, 355, 160];
+  $('ePart').hidden = !cups.length;
+  $('events').replaceChildren(...cups.map((x, i) => { const b = el('button'); b.style.setProperty('--c1', `hsl(${hues[i % 6]} 65% 30%)`); b.append(icon('cup'), el('span', 't', x)); b.lastChild.style.maxWidth = '100%'; b.onclick = () => pickCup(x); return b; }));
+}
+function pickCup(x) {
+  if ($('q').value) go('home');
+  cup = x; sports(); mark(); document.querySelector('aside').classList.remove('open'); $('mPart').scrollIntoView({block: 'center'}); }
+function end() {
+  stop(); now = null; document.title = 'COBRA TV';
+  $('playing').hidden = true; $('hero').hidden = false;
+  document.querySelectorAll('#list li.now').forEach(li => li.classList.remove('now'));
+}
+function stop() {
+  turn++;
+  if (player) { player.destroy(); player = null; }
+  v.removeAttribute('src'); v.load();
+}
+async function why(path, fallback) {
+  // Ask the server for its reason, then drop the connection at once.
+  const a = new AbortController();
+  try {
+    const r = await fetch(path, {signal: a.signal});
+    if (!r.ok) return (await r.json()).error || fallback;
+  } catch { return 'السيرفر متوقف أو الاتصال مقطوع.'; } finally { a.abort(); }
+  return fallback;
+}
+function play(c) {
+  stop(); now = c;
+  try { localStorage.last = c.id; } catch {}
+  $('hero').hidden = true; $('playing').hidden = false;
+  $('stage').scrollIntoView({block: 'start'});
+  const mine = turn, base = '/stream/' + c.id;
+  $('title').textContent = c.name; document.title = c.name;
+  document.querySelectorAll('#list li').forEach(li => li.classList.toggle('now', li.dataset.id === c.id));
+  arrows(); say('جاري تشغيل ' + c.name + '…');
+  let failed = false;
+  const fail = async (path, text) => {
+    if (mine !== turn || failed) return;
+    failed = true;
+    if (player) { player.destroy(); player = null; }
+    const t = await why(path, text);
+    if (mine === turn) say(t, true);
+  };
+  const codec = 'المتصفح ما كدر يشغّل هذه القناة. ممكن ترميزها غير مدعوم (مثل HEVC أو AC3) أو البث متوقف.';
+  const ts = c.kind === 'ts' && mpegts.isSupported();
+  if (ts) {
+    player = mpegts.createPlayer({type: 'mpegts', isLive: true, url: location.origin + base},
+      {enableStashBuffer: true, liveBufferLatencyChasing: false, autoCleanupSourceBuffer: true});
+    player.on(mpegts.Events.ERROR, () => fail(base, codec));
+    player.on(mpegts.Events.LOADING_COMPLETE, () => fail(base, 'انقطع البث.'));
+    player.attachMediaElement(v); player.load();
+  } else if (c.kind === 'file') {
+    v.src = base; v.onerror = () => fail(base, codec);
+  } else {
+    if (c.kind === 'ts' && !c.hls) return say('هذه القناة ما تشتغل بهذا المتصفح. جرّب Chrome على الكمبيوتر أو أندرويد.', true);
+    const path = c.kind === 'hls' ? base : base + '?format=hls';
+    if (Hls.isSupported()) {
+      player = new Hls();
+      player.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) fail(path, codec); });
+      player.loadSource(path); player.attachMedia(v);
+    } else { v.src = path; v.onerror = () => fail(path, codec); }
+  }
+  v.play().catch(e => { if (mine === turn && e.name === 'NotAllowedError') say(''); });
+}
+v.addEventListener('playing', () => say(''));
+async function refreshState() {
+  state = await api('/api/state');
+  if (!state.groups.some(x => x.name === group)) group = '';
+  side();
+  $('current').textContent = !state.ready ? 'القنوات تنحفظ على جهازك فقط.' :
+    `القنوات الحالية: ${state.count.toLocaleString('ar')}${state.host ? '، من ' + state.host : '، مكتوبة يدويًا'}. محفوظة على جهازك فقط.`;
+  $('refresh').hidden = !state.host; $('clear').hidden = !state.ready;
+  mark();
+}
+function side() {
+  const item = (name, count, ico, job, key) => {
+    const b = el('button'), i = el('span', 'ico'); i.append(ico); b.title = name; b.append(i, el('span', 't', name));
+    if (count) b.append(el('small', '', count)); Object.assign(b.dataset, key); b.onclick = () => { job(); document.querySelector('aside').classList.remove('open'); }; return b;
+  };
+  const fold = (title, ico, kids) => { const d = el('details'), s = el('summary'); d.open = true; s.append(icon(ico), el('span', '', title), icon('down')); d.append(s, ...kids); return d; };
+  const extra = /فلم|فيلم|افلام|أفلام|مسلسل|طفال|عامة|منوعات|movie|film|series|kids|vod/i, group = x => item(x.name, x.count, [...x.name.replace(/^ال/, '')][0], () => go('all', x.name), {group: x.name});
+  const home = item('الرئيسية', 0, icon('home'), () => go('home'), {home: 1}); home.classList.add('home');
+  const a = state.groups.filter(x => !extra.test(x.name)), b = state.groups.filter(x => extra.test(x.name)), cups = [...new Set(matches.map(m => m.cup))];
+  $('groups').replaceChildren(home, ...(a.length ? [fold('تصنيفات القنوات', 'tv', a.map(group))] : []),
+    ...(cups.length ? [fold('البطولات', 'cup', cups.map(x => item(x, 0, icon('ball'), () => pickCup(x), {cup: x})))] : []),
+    ...(b.length ? [fold('أدوات إضافية', 'tools', b.map(group))] : []));
+}
+function mark() {
+  document.querySelectorAll('nav [data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
+  document.querySelectorAll('#groups button').forEach(b => b.setAttribute('aria-pressed',
+    b.dataset.home ? view === 'home' && !cup : b.dataset.cup ? b.dataset.cup === cup : view === 'all' && b.dataset.group === group));
+  $('heading').textContent = $('q').value.trim() ? 'نتائج البحث' : view === 'fav' ? 'المفضلة' : view === 'home' ? 'أهم القنوات' : group || 'كل القنوات';
+  $('allC').hidden = view === 'all' && !group && !$('q').value; $('count').hidden = view === 'home' && !!items.length;
+}
+function go(to, g = '') { view = to; group = g; cup = ''; $('q').value = ''; sports(); mark(); return load(); }
+function mode(m) {
+  manual = m; $('pText').hidden = !m; $('pLink').hidden = m; $('err').textContent = '';
+  $('mText').setAttribute('aria-pressed', m); $('mLink').setAttribute('aria-pressed', !m);
+}
+function openSettings(extra) { mode(manual); $('extra').open = extra === true; $('dlg').showModal(); }
+async function busy(btn, text, job) {
+  const old = btn.textContent, all = document.querySelectorAll('.acts button');
+  all.forEach(b => b.disabled = true); btn.textContent = text; $('err').textContent = '';
+  try { await job(); await refreshState(); await load(); return true; }
+  catch (e) { $('err').textContent = e.message; }
+  finally { all.forEach(b => b.disabled = false); btn.textContent = old; }
+}
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const box = manual ? $('text') : $('url'), value = box.value.trim();
+  if (!value) return $('err').textContent = manual ? 'اكتب قناة وحدة على الأقل' : 'حط رابط القائمة أول';
+  const job = async () => { await api(manual ? '/api/manual' : '/api/source', manual ? {text: value} : {url: value}); end(); view = 'home'; group = ''; $('q').value = ''; };
+  if (await busy($('save'), 'جاري الحفظ…', job)) { box.value = ''; $('dlg').close(); }
+};
+$('mLink').onclick = () => mode(false); $('mText').onclick = () => mode(true); $('end').onclick = end;
+$('refresh').onclick = async () => { if (await busy($('refresh'), 'جاري التحديث…', () => api('/api/source', {}))) $('dlg').close(); };
+$('clear').onclick = async () => {
+  if (!confirm('تحذف القنوات والمفضلة من هذا الجهاز؟')) return;
+  if (await busy($('clear'), 'جاري الحذف…', async () => { await api('/api/clear', {}); view = 'home'; group = ''; $('q').value = ''; })) end();
+};
+$('settings').onclick = () => openSettings();
+$('menu').onclick = () => $('menu').setAttribute('aria-expanded', document.querySelector('aside').classList.toggle('open'));
+$('allC').onclick = () => go('all'); $('allM').onclick = () => { cup = ''; sports(); mark(); };
+$('goM').onclick = () => pickCup('');
+$('goN').onclick = () => $($('ePart').hidden ? 'mPart' : 'ePart').scrollIntoView({block: 'center'});
+$('goH').onclick = () => tell('الدعم', 'القناة ما تشتغل؟ تأكد من الاشتراك، ومن أن جهاز ثاني ما يستخدمه بنفس الوقت.\nصوت بدون صورة أو العكس؟ ممكن المتصفح ما يدعم ترميز القناة، جربها بـ VLC.\nتريد تغيّر القنوات أو المباريات؟ افتح إدارة القنوات.', 'إدارة القنوات', () => { $('info').close(); openSettings(); });
+$('iX').onclick = () => $('info').close();
+$('hPrev').onclick = () => { slide--; hero(); }; $('hNext').onclick = () => { slide++; hero(); };
+$('mSave').onclick = () => {
+  parseMatches(); cup = ''; slide = 0; side(); sports(); hero(); mark();
+  try { localStorage.setItem('matches', $('mt').value); $('err').textContent = ''; $('dlg').close(); } catch { $('err').textContent = 'المتصفح ما كدر يحفظ المباريات.'; }
+};
+const artHome = $('art');
+let look = THEMES[0], ownArt = '';
+const small = matchMedia('(max-width:820px)');
+function drawing(t, main) {
+  if (!t.art) return artHome.cloneNode(true);
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), at = {right: 'xMin', left: 'xMax', center: 'xMid'}[t.hero];
+  s.id = 'art'; const crop = main && small.matches && t.phone;
+  s.setAttribute('viewBox', crop || '0 0 1420 420'); s.setAttribute('preserveAspectRatio', (crop ? 'xMid' : at) + 'YMid slice'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = t.art(); return s;
+}
+function showArt(url) {
+  ownArt = url || '';
+  if (!url) return $('art').replaceWith(drawing(look, true));
+  const i = new Image(); i.id = 'art'; i.alt = ''; i.onload = () => { if (ownArt === url) $('art').replaceWith(i); }; i.src = url;
+}
+function setLook(id) {
+  look = THEMES.find(t => t.id === id) || THEMES[0];
+  const root = document.documentElement;
+  for (const k of ['bg', 'panel', 'line', 'soft', 'gold', 'pale', 'text', 'dim', 'ink', 'bad', 'field', 'tile', 'tile2', 'wash'])
+    look.c[k] ? root.style.setProperty('--' + k, look.c[k]) : root.style.removeProperty('--' + k);
+  Object.assign(root.dataset, {theme: look.id, scheme: look.scheme || 'dark', side: look.side, hero: look.hero, card: look.card});
+  document.querySelector('aside').classList.remove('open');
+  if (!ownArt) showArt();
+}
+small.onchange = () => { if (!ownArt) showArt(); };
+$('look').onclick = () => {
+  $('grid').replaceChildren(...THEMES.map(t => {
+    const b = el('button'), a = drawing(t); a.removeAttribute('id'); a.setAttribute('preserveAspectRatio', {right: 'xMin', left: 'xMax', center: 'xMid'}[t.hero] + 'YMid slice');
+    b.append(a, el('span', '', t.name)); b.setAttribute('aria-pressed', t === look); b.dataset.look = t.id;
+    b.onclick = () => { setLook(t.id); try { localStorage.look = t.id; } catch {} $('looks').close(); }; return b;
+  }));
+  $('looks').showModal();
+};
+$('looksX').onclick = () => $('looks').close(); $('looks').onclose = () => $('grid').replaceChildren();
+$('pic').onclick = () => $('picF').click();
+$('picF').onchange = async () => {
+  const f = $('picF').files[0]; $('picF').value = ''; if (!f) return;
+  try {
+    const b = await createImageBitmap(f), k = Math.min(1, 1600 / b.width), c = el('canvas'); c.width = b.width * k; c.height = b.height * k;
+    c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); const url = c.toDataURL('image/jpeg', .82);
+    localStorage.setItem('art', url); showArt(url); $('dlg').close();
+  } catch { $('err').textContent = 'ما كدرت أحفظ هذه الصورة. جرّب صورة JPG أصغر.'; }
+};
+$('picX').onclick = () => { try { localStorage.removeItem('art'); } catch {} showArt(); $('dlg').close(); };
+$('close').onclick = () => $('dlg').close();
+$('retry').onclick = () => now && play(now);
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('more').onclick = () => load(true);
+document.querySelectorAll('nav [data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
+let t; $('q').oninput = () => { clearTimeout(t); t = setTimeout(() => { if (view === 'home' && $('q').value) view = 'all'; sports(); mark(); load(); }, 200); };
+(async () => {
+  readMatches(); sports(); hero(); let saved = '', art = ''; try { saved = localStorage.look; art = localStorage.art; } catch {}
+  setLook(saved); if (art) showArt(art);
+  try { await refreshState(); await load(); }
+  catch (e) { $('count').textContent = e.message; }
+})();
+</script>
+</body>
+</html>
