@@ -509,15 +509,17 @@ $('mSave').onclick = () => {
 };
 const artHome = $('art');
 let look = THEMES[0], ownArt = '';
-function drawing(t) {
+const small = matchMedia('(max-width:820px)');
+function drawing(t, main) {
   if (!t.art) return artHome.cloneNode(true);
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), at = {right: 'xMin', left: 'xMax', center: 'xMid'}[t.hero];
-  s.id = 'art'; s.setAttribute('viewBox', '0 0 1420 420'); s.setAttribute('preserveAspectRatio', at + 'YMid slice'); s.setAttribute('aria-hidden', 'true');
+  s.id = 'art'; const crop = main && small.matches && t.phone;
+  s.setAttribute('viewBox', crop || '0 0 1420 420'); s.setAttribute('preserveAspectRatio', (crop ? 'xMid' : at) + 'YMid slice'); s.setAttribute('aria-hidden', 'true');
   s.innerHTML = t.art(); return s;
 }
 function showArt(url) {
   ownArt = url || '';
-  if (!url) return $('art').replaceWith(drawing(look));
+  if (!url) return $('art').replaceWith(drawing(look, true));
   const i = new Image(); i.id = 'art'; i.alt = ''; i.onload = () => { if (ownArt === url) $('art').replaceWith(i); }; i.src = url;
 }
 function setLook(id) {
@@ -529,6 +531,7 @@ function setLook(id) {
   document.querySelector('aside').classList.remove('open');
   if (!ownArt) showArt();
 }
+small.onchange = () => { if (!ownArt) showArt(); };
 $('look').onclick = () => {
   $('grid').replaceChildren(...THEMES.map(t => {
     const b = el('button'), a = drawing(t); a.removeAttribute('id'); a.setAttribute('preserveAspectRatio', {right: 'xMin', left: 'xMax', center: 'xMid'}[t.hero] + 'YMid slice');
