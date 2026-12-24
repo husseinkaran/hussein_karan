@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مشغّلي</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#14211f;--panel:#1b2c29;--line:#304843;--text:#edf3ef;--dim:#a3b8b0;--on:#c8e66b;--ink:#17210a;--bad:#ffb0a0;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(300px,380px) minmax(0,1fr);grid-template-areas:"head head" "list stage"}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 14px;min-height:44px}
+button:hover{border-color:var(--dim)}
+button.main{background:var(--on);border-color:var(--on);color:var(--ink);font-weight:700}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+input,select{width:100%;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+header{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:1.25rem;margin:0}
+aside{grid-area:list;display:flex;flex-direction:column;min-height:0;background:var(--panel);border-inline-end:1px solid var(--line)}
+.filters{display:grid;gap:8px;padding:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs [aria-pressed=true]{border-color:var(--on);color:var(--on);font-weight:700}
+#count{color:var(--dim);font-size:.875rem;margin:0}
+#list{list-style:none;margin:0;padding:0 8px 12px;overflow-y:auto;flex:1}
+#list li{display:flex;align-items:center;border-radius:8px}
+#list li:hover{background:var(--bg)}
+#list li.now{background:var(--bg);box-shadow:inset -4px 0 var(--on)}
+.pick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;text-align:start;padding:8px 12px}
+.logo{width:48px;height:36px;flex:none;display:grid;place-items:center;border-radius:6px;background:#0d1715;color:var(--dim);overflow:hidden;font-weight:700}
+.logo img{width:100%;height:100%;object-fit:contain}
+.names{min-width:0}
+.names b,.names small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.names b{font-weight:600}.names small{color:var(--dim);font-size:.8125rem}
+.star{border:0;width:44px;padding:0;font-size:1.3rem;color:var(--dim)}
+.star[aria-pressed=true]{color:var(--on)}
+#more{margin:0 12px 12px}
+main{grid-area:stage;display:flex;flex-direction:column;min-width:0;min-height:0}
+.screen{position:relative;flex:1;min-height:0;background:#000}
+video{width:100%;height:100%;display:block}
+#msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;background:#0d1715}
+#msg p{margin:0;max-width:44ch}
+#msg.bad p{color:var(--bad)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--line)}
+#title{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar div{display:flex;gap:8px;flex:none}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:24px;width:min(520px,calc(100vw - 32px))}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 8px;font-size:1.25rem}
+dialog p{margin:0 0 12px;color:var(--dim)}
+dialog label{display:block;margin-bottom:4px}
+#err{color:var(--bad);min-height:1.6em;margin:8px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:760px){
+ body{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"head" "stage" "list"}
+ header{padding:6px 12px}
+ .screen{aspect-ratio:16/9;flex:none;max-height:40dvh}
+ .bar{padding:6px 12px}
+ .filters{grid-template-columns:1fr 1fr}.tabs,#count{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<header><h1>مشغّلي</h1><button id="settings">الاشتراك</button></header>
+<aside aria-label="القنوات">
+  <div class="filters">
+    <input id="q" type="search" placeholder="ابحث عن قناة" aria-label="ابحث عن قناة">
+    <select id="group" aria-label="التصنيف"></select>
+    <div class="tabs"><button id="all" aria-pressed="true">الكل</button><button id="fav" aria-pressed="false">المفضلة</button></div>
+    <p id="count" role="status"></p>
+  </div>
+  <ul id="list"></ul>
+  <button id="more" hidden>عرض المزيد</button>
+</aside>
+<main>
+  <div class="screen"><video id="v" controls playsinline></video>
+    <div id="msg" role="status"><p></p><button id="retry" hidden>إعادة المحاولة</button></div></div>
+  <div class="bar"><span id="title">ما اخترت قناة بعد</span><div><button id="prev" disabled>السابقة</button><button id="next" disabled>التالية</button></div></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt">
+  <form id="form">
+    <h2 id="dt">رابط الاشتراك</h2>
+    <p id="current"></p>
+    <label for="url">رابط M3U</label>
+    <input id="url" type="password" dir="ltr" autocomplete="off" placeholder="http://…/get.php?username=…">
+    <p id="err" role="alert"></p>
+    <div class="acts"><button class="main" id="save">حفظ وتحميل القنوات</button>
+      <button type="button" id="refresh">تحديث القائمة</button>
+      <button type="button" id="clear">حذف الاشتراك</button>
+      <button type="button" id="close">إغلاق</button></div>
+  </form>
+</dialog>
+<script src="/hls.min.js"></script>
+<script src="/mpegts.js"></script>
+<script>
+const $ = id => document.getElementById(id), v = $('v');
+let items = [], total = 0, favOnly = false, now = null, player = null, turn = 0, seq = 0, state = {};
+
+async function api(path, body) {
+  let r;
+  try {
+    r = await fetch(path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {});
+  } catch { throw new Error('السيرفر متوقف. شغّل server.py من جديد.'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'صار خطأ غير متوقع');
+  return d;
+}
+function say(text, bad) {
+  $('msg').hidden = !text;
+  $('msg').className = bad ? 'bad' : '';
+  $('msg').firstElementChild.textContent = text || '';
+  $('retry').hidden = !bad || !now;
+}
+function row(c) {
+  const li = document.createElement('li'), pick = document.createElement('button'), logo = document.createElement('span'),
+    names = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small'), star = document.createElement('button');
+  li.dataset.id = c.id; li.classList.toggle('now', now?.id === c.id);
+  pick.className = 'pick'; logo.className = 'logo'; names.className = 'names'; star.className = 'star';
+  logo.textContent = [...c.name][0] || ''; logo.setAttribute('aria-hidden', 'true');
+  if (c.logo) {
+    const img = new Image(); img.loading = 'lazy'; img.alt = ''; img.referrerPolicy = 'no-referrer';
+    img.onerror = () => logo.textContent = [...c.name][0]; img.src = c.logo; logo.replaceChildren(img);
+  }
+  b.textContent = c.name; b.dir = 'auto'; s.textContent = c.group; names.append(b, s);
+  pick.append(logo, names); pick.onclick = () => play(c);
+  const paint = () => { star.textContent = c.fav ? '★' : '☆'; star.setAttribute('aria-pressed', c.fav); star.setAttribute('aria-label', 'مفضلة: ' + c.name); };
+  star.onclick = async () => {
+    try { await api('/api/favorite', {id: c.id, on: !c.fav}); c.fav = !c.fav; paint(); if (favOnly) load(); }
+    catch (e) { $('count').textContent = e.message; }
+  };
+  paint(); li.append(pick, star); return li;
+}
+async function load(more) {
+  const mine = ++seq;
+  const p = new URLSearchParams({q: $('q').value, group: $('group').value, fav: favOnly ? 1 : 0, offset: more ? items.length : 0});
+  try {
+    const d = await api('/api/channels?' + p);
+    if (mine !== seq) return;
+    items = more ? items.concat(d.items) : d.items; total = d.total;
+    if (!more) { $('list').replaceChildren(); $('list').scrollTop = 0; }
+    $('list').append(...d.items.map(row));
+    $('more').hidden = items.length >= total;
+    $('count').textContent = total ? total.toLocaleString('ar') + ' نتيجة' : !state.ready ? 'أضف اشتراكك حتى تظهر القنوات.' :
+      favOnly && !$('q').value ? 'اضغط النجمة يم أي قناة حتى تنضاف هنا.' : 'ماكو نتائج مطابقة.';
+    arrows();
+  } catch (e) { if (mine === seq) $('count').textContent = e.message; }
+}
+function arrows() {
+  const i = items.findIndex(c => c.id === now?.id);
+  $('prev').disabled = i < 1; $('next').disabled = i < 0 || i >= items.length - 1;
+}
+function step(n) { const c = items[items.findIndex(c => c.id === now?.id) + n]; if (c) play(c); }
+function stop() {
+  turn++;
+  if (player) { player.destroy(); player = null; }
+  v.removeAttribute('src'); v.load();
+}
+async function why(path, fallback) {
+  // Ask the server for its reason, then drop the connection at once.
+  const a = new AbortController();
+  try {
+    const r = await fetch(path, {signal: a.signal});
+    if (!r.ok) return (await r.json()).error || fallback;
+  } catch { return 'السيرفر متوقف أو الاتصال مقطوع.'; } finally { a.abort(); }
+  return fallback;
+}
+function play(c) {
+  stop(); now = c;
+  const mine = turn, base = '/stream/' + c.id;
+  $('title').textContent = c.name; document.title = c.name;
+  document.querySelectorAll('#list li').forEach(li => li.classList.toggle('now', li.dataset.id === c.id));
+  arrows(); say('جاري تشغيل ' + c.name + '…');
+  let failed = false;
+  const fail = async (path, text) => {
+    if (mine !== turn || failed) return;
+    failed = true;
+    if (player) { player.destroy(); player = null; }
+    const t = await why(path, text);
+    if (mine === turn) say(t, true);
+  };
+  const codec = 'المتصفح ما كدر يشغّل هذه القناة. ممكن ترميزها غير مدعوم (مثل HEVC أو AC3) أو البث متوقف.';
+  const ts = c.kind === 'ts' && mpegts.isSupported();
+  if (ts) {
+    player = mpegts.createPlayer({type: 'mpegts', isLive: true, url: location.origin + base},
+      {enableStashBuffer: true, liveBufferLatencyChasing: false, autoCleanupSourceBuffer: true});
+    player.on(mpegts.Events.ERROR, () => fail(base, codec));
+    player.on(mpegts.Events.LOADING_COMPLETE, () => fail(base, 'انقطع البث.'));
+    player.attachMediaElement(v); player.load();
+  } else if (c.kind === 'file') {
+    v.src = base; v.onerror = () => fail(base, codec);
+  } else {
+    if (c.kind === 'ts' && !c.hls) return say('هذه القناة ما تشتغل بهذا المتصفح. جرّب Chrome على الكمبيوتر أو أندرويد.', true);
+    const path = c.kind === 'hls' ? base : base + '?format=hls';
+    if (Hls.isSupported()) {
+      player = new Hls();
+      player.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) fail(path, codec); });
+      player.loadSource(path); player.attachMedia(v);
+    } else { v.src = path; v.onerror = () => fail(path, codec); }
+  }
+  v.play().catch(e => { if (mine === turn && e.name === 'NotAllowedError') say(''); });
+}
+v.addEventListener('playing', () => say(''));
+async function refreshState() {
+  state = await api('/api/state');
+  const g = $('group'), old = g.value;
+  g.replaceChildren(new Option('كل التصنيفات', ''), ...state.groups.map(x => new Option(`${x.name} (${x.count})`, x.name)));
+  g.value = state.groups.some(x => x.name === old) ? old : '';
+  $('current').textContent = state.ready ? `الاشتراك الحالي: ${state.host}، ${state.count.toLocaleString('ar')} قناة. الرابط محفوظ على جهازك فقط.` : 'الصق رابط اشتراكك. ينحفظ على جهازك فقط.';
+  $('refresh').hidden = $('clear').hidden = !state.ready;
+}
+async function busy(btn, text, job) {
+  const old = btn.textContent, all = document.querySelectorAll('.acts button');
+  all.forEach(b => b.disabled = true); btn.textContent = text; $('err').textContent = '';
+  try { await job(); await refreshState(); await load(); return true; }
+  catch (e) { $('err').textContent = e.message; }
+  finally { all.forEach(b => b.disabled = false); btn.textContent = old; }
+}
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const url = $('url').value.trim();
+  if (!url) return $('err').textContent = 'حط رابط القائمة أول';
+  if (await busy($('save'), 'جاري التحميل…', () => api('/api/source', {url}))) { $('url').value = ''; $('dlg').close(); if (!now) say('اختار قناة من القائمة.'); }
+};
+$('refresh').onclick = async () => { if (await busy($('refresh'), 'جاري التحديث…', () => api('/api/source', {}))) $('dlg').close(); };
+$('clear').onclick = async () => {
+  if (!confirm('تحذف الاشتراك والمفضلة من هذا الجهاز؟')) return;
+  if (await busy($('clear'), 'جاري الحذف…', () => api('/api/clear', {}))) { stop(); now = null; $('title').textContent = 'ما اخترت قناة بعد'; arrows(); say('أضف اشتراكك حتى تبدي.'); }
+};
+$('settings').onclick = () => { $('err').textContent = ''; $('dlg').showModal(); };
+$('close').onclick = () => $('dlg').close();
+$('retry').onclick = () => now && play(now);
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('more').onclick = () => load(true);
+$('group').onchange = () => load();
+let t; $('q').oninput = () => { clearTimeout(t); t = setTimeout(load, 200); };
+function tab(f) { favOnly = f; $('fav').setAttribute('aria-pressed', f); $('all').setAttribute('aria-pressed', !f); load(); }
+$('all').onclick = () => tab(false); $('fav').onclick = () => tab(true);
+(async () => {
+  try { await refreshState(); await load(); say(state.ready ? 'اختار قناة من القائمة.' : 'أضف اشتراكك حتى تبدي.'); if (!state.ready) $('dlg').showModal(); }
+  catch (e) { say(e.message, true); }
+})();
+</script>
+</body>
+</html>
