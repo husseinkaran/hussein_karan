@@ -1,4 +1,4 @@
-# مشغّل IPTV شخصي
+# COBRA TV: مشغّل IPTV شخصي
 
 صفحة ويب عربية لتشغيل اشتراكك الخاص: قنوات وتصنيفات وبحث ومفضلة.
 يحتاج Python 3.8 أو أحدث فقط، بدون تثبيت أي مكتبات.
@@ -17,7 +17,16 @@ python3 server.py
 py server.py
 ```
 
-تنفتح الصفحة بالمتصفح. الصق رابط M3U واضغط «حفظ وتحميل القنوات».
+تنفتح الصفحة بالمتصفح. اضغط «إضافة القنوات» واختار:
+
+- **رابط اشتراك:** الصق رابط M3U.
+- **كتابة القنوات:** كل قناة بسطر، والتصنيف والشعار اختياريين:
+
+```
+قناتي | http://example.com/live.m3u8 | رياضة | https://example.com/logo.png
+```
+
+الواجهة الرئيسية تعرض 10 قنوات، والمفضلة تطلع أول.
 
 ## من الموبايل (نفس الواي فاي)
 
@@ -45,4 +54,4 @@ python3 server.py --lan
 python3 -m unittest
 ```
 
-يستخدم [hls.js](https://github.com/video-dev/hls.js) و[mpegts.js](https://github.com/xqq/mpegts.js) (رخصة Apache 2.0، موجودة بمجلد `static/`).
+يستخدم [hls.js](https://github.com/video-dev/hls.js) و[mpegts.js](https://github.com/xqq/mpegts.js) (رخصة Apache 2.0) وخط Alexandria (رخصة OFL). الرخص موجودة بمجلد `static/`.

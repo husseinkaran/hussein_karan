@@ -106,6 +106,24 @@ class PlayerTest(unittest.TestCase):
         again = server.Library(self.tmp)
         self.assertEqual(again.search(fav=True)["total"], 1)
 
+    def test_manual_channels(self):
+        text = "One | %s/user/secretpass/1 | Sport\n\nTwo | http://x.test/2.m3u8" % self.provider
+        self.assertEqual(self.req("/api/manual", {"text": text})[0].status, 200)
+        items = self.channels()["items"]
+        self.assertEqual([(c["name"], c["kind"]) for c in items], [("One", "ts"), ("Two", "hls")])
+        self.assertEqual(items[0]["group"], "Sport")
+        self.assertTrue(json.loads(self.req("/api/state")[1])["ready"])
+        r, body = self.req("/api/manual", {"text": "One | http://x.test/1\nbroken"})
+        self.assertEqual(r.status, 400)
+        self.assertIn("2", json.loads(body)["error"])
+        self.assertEqual(self.channels()["total"], 2)
+
+    def test_home_shows_ten_with_favorites_first(self):
+        self.req("/api/manual", {"text": "\n".join("C%d | http://x.test/%d" % (i, i) for i in range(15))})
+        self.lib.favorite(self.channels()["items"][12]["id"], True)
+        names = [c["name"] for c in self.channels("?home=1")["items"]]
+        self.assertEqual((len(names), names[:2]), (10, ["C12", "C0"]))
+
     def test_bad_source_keeps_old_list(self):
         self.add()
         for url in (self.provider + "/empty", "file:///etc/passwd", "http://127.0.0.1:1/x"):

@@ -3,92 +3,146 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مشغّلي</title>
+<title>COBRA TV</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--bg:#14211f;--panel:#1b2c29;--line:#304843;--text:#edf3ef;--dim:#a3b8b0;--on:#c8e66b;--ink:#17210a;--bad:#ffb0a0;color-scheme:dark}
+@font-face{font-family:Alexandria;src:url(/font-ar.woff2) format("woff2");font-weight:100 900;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Alexandria;src:url(/font-la.woff2) format("woff2");font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--bg:#080706;--panel:#12100c;--line:#4a3a17;--gold:#e9b949;--pale:#ffe7a3;--text:#f8f3e6;--dim:#b9ad93;--ink:#1c1303;--bad:#ffb0a0;--shine:linear-gradient(180deg,#ffe08a,#dfa32f 55%,#b87a17);color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(300px,380px) minmax(0,1fr);grid-template-areas:"head head" "list stage"}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 14px;min-height:44px}
-button:hover{border-color:var(--dim)}
-button.main{background:var(--on);border-color:var(--on);color:var(--ink);font-weight:700}
-button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:3px solid var(--on);outline-offset:2px}
-input,select{width:100%;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
-header{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
-h1{font-size:1.25rem;margin:0}
-aside{grid-area:list;display:flex;flex-direction:column;min-height:0;background:var(--panel);border-inline-end:1px solid var(--line)}
-.filters{display:grid;gap:8px;padding:12px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tabs [aria-pressed=true]{border-color:var(--on);color:var(--on);font-weight:700}
-#count{color:var(--dim);font-size:.875rem;margin:0}
-#list{list-style:none;margin:0;padding:0 8px 12px;overflow-y:auto;flex:1}
-#list li{display:flex;align-items:center;border-radius:8px}
-#list li:hover{background:var(--bg)}
-#list li.now{background:var(--bg);box-shadow:inset -4px 0 var(--on)}
-.pick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;text-align:start;padding:8px 12px}
-.logo{width:48px;height:36px;flex:none;display:grid;place-items:center;border-radius:6px;background:#0d1715;color:var(--dim);overflow:hidden;font-weight:700}
-.logo img{width:100%;height:100%;object-fit:contain}
-.names{min-width:0}
-.names b,.names small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.names b{font-weight:600}.names small{color:var(--dim);font-size:.8125rem}
-.star{border:0;width:44px;padding:0;font-size:1.3rem;color:var(--dim)}
-.star[aria-pressed=true]{color:var(--on)}
-#more{margin:0 12px 12px}
-main{grid-area:stage;display:flex;flex-direction:column;min-width:0;min-height:0}
-.screen{position:relative;flex:1;min-height:0;background:#000}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.6 Alexandria,"Segoe UI",Tahoma,sans-serif;display:grid;grid-template:auto 1fr/240px minmax(0,1fr);grid-template-areas:"head head" "side main";min-height:100dvh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:10px;padding:6px 16px;min-height:44px}
+button:hover{border-color:var(--gold)}
+button.main{background:var(--shine);border-color:#ffe08a;color:var(--ink);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--pale);outline-offset:2px}
+input,textarea{width:100%;min-height:44px;background:#0c0a07;border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+textarea{min-height:130px;resize:vertical;white-space:pre;overflow:auto}
+header{grid-area:head;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:24px;padding:10px 24px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;direction:ltr;margin:0;font-size:1.35rem;font-weight:800;line-height:1.1;color:var(--gold);white-space:nowrap}
+.brand svg{width:44px;height:48px}
+nav{display:flex;gap:4px}
+nav button{border-color:transparent;white-space:nowrap}
+nav [aria-pressed=true],#groups [aria-pressed=true]{background:var(--shine);color:var(--ink);font-weight:700}
+#q{max-width:360px;margin-inline-start:auto}
+aside{grid-area:side;border-inline-end:1px solid var(--line);background:var(--panel)}
+.stick{position:sticky;top:70px;max-height:calc(100dvh - 70px);overflow-y:auto;padding:20px 14px}
+aside h2{font-size:1rem;margin:0 8px 10px;color:var(--gold)}
+#groups{display:grid;gap:4px}
+#groups button{display:flex;justify-content:space-between;gap:8px;border-color:transparent;text-align:start;padding:6px 12px}
+#groups button:hover{border-color:var(--line)}
+#groups span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#groups small{opacity:.75}
+main{grid-area:main;min-width:0;padding:20px 24px 40px}
+.stage{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#000;scroll-margin-top:80px}
+.hero{position:relative;min-height:380px;display:flex;align-items:center;isolation:isolate}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to left,#080706d9,#08070600 60%)}
+.pitch{padding:32px 48px;max-width:520px}
+.pitch h2{font-size:clamp(1.8rem,4vw,3rem);line-height:1.3;margin:0 0 8px;font-weight:800;overflow-wrap:anywhere}
+.pitch p{margin:0 0 24px;color:var(--dim);font-size:1.05rem}
+.pitch button{min-height:54px;padding:8px 36px;font-size:1.1rem}
+.screen{position:relative;aspect-ratio:16/9;max-height:calc(100dvh - 190px);width:100%}
 video{width:100%;height:100%;display:block}
-#msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;background:#0d1715}
+#msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;background:#0c0a07}
 #msg p{margin:0;max-width:44ch}
 #msg.bad p{color:var(--bad)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--line);background:var(--panel)}
 #title{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar div{display:flex;gap:8px;flex:none}
-dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:24px;width:min(520px,calc(100vw - 32px))}
-dialog::backdrop{background:#000a}
-dialog h2{margin:0 0 8px;font-size:1.25rem}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:28px 0 14px}
+.top h2{font-size:1.35rem;margin:0}
+#count{color:var(--dim);margin:0}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+#list.home{grid-template-columns:repeat(5,minmax(0,1fr))}
+#list li{position:relative;min-width:0}
+.pick{width:100%;height:100%;padding:0;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--panel);text-align:start}
+.pick:hover{border-color:var(--gold)}
+#list li.now .pick{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.logo{width:100%;height:104px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#5a4210,#17120a 70%);color:var(--gold);font-size:2.4rem;font-weight:800}
+.logo img{width:100%;height:104px;object-fit:contain;padding:14px}
+.names{display:block;width:100%;padding:10px 14px 12px}
+.names b,.names small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.names b{font-weight:600}.names small{color:var(--dim)}
+.star{position:absolute;top:6px;inset-inline-end:6px;border:0;width:44px;padding:0;font-size:1.4rem;color:var(--pale)}
+#more{display:block;margin:20px auto 0}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(600px,calc(100vw - 32px))}
+dialog::backdrop{background:#000b}
+dialog h2{margin:0 0 8px;font-size:1.3rem}
 dialog p{margin:0 0 12px;color:var(--dim)}
-dialog label{display:block;margin-bottom:4px}
+dialog label{display:block;margin:0 0 4px}
+.modes,.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.modes [aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:700}
 #err{color:var(--bad);min-height:1.6em;margin:8px 0}
-.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts{margin:0}
+@media(max-width:1100px){#list.home{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}header{gap:12px;flex-wrap:wrap}#q{order:3;max-width:none;flex-basis:100%}#settings{margin-inline-start:auto}.stick{top:122px;max-height:calc(100dvh - 122px)}}
 @media(max-width:760px){
- body{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"head" "stage" "list"}
- header{padding:6px 12px}
- .screen{aspect-ratio:16/9;flex:none;max-height:40dvh}
- .bar{padding:6px 12px}
- .filters{grid-template-columns:1fr 1fr}.tabs,#count{grid-column:1/-1}
+ body{grid-template:auto auto 1fr/minmax(0,1fr);grid-template-areas:"head" "side" "main"}
+ header{padding:8px 14px;position:static}
+ nav{order:2;flex-basis:100%}nav button{flex:1;padding:6px}
+ .brand{font-size:1.15rem}.brand svg{width:34px;height:38px}
+ aside{border:0;border-bottom:1px solid var(--line);min-width:0}
+ .stick{position:static;padding:8px 14px;max-height:none}aside h2{display:none}
+ #groups{display:flex;overflow-x:auto}#groups button{flex:none;border-color:var(--line)}
+ main{padding:14px 14px 32px}.stage{scroll-margin-top:8px}
+ .big{transform:translate(-140px,30px) scale(.8)}
+ .hero{min-height:270px;align-items:flex-end}.pitch{padding:20px;max-width:62%}.pitch button{padding:8px 24px}
+ .bar{flex-wrap:wrap}.bar button{padding:6px 12px}
+ #list,#list.home{grid-template-columns:1fr 1fr;gap:10px}
+ .logo,.logo img{height:84px}
 }
 </style>
 </head>
 <body>
-<header><h1>مشغّلي</h1><button id="settings">الاشتراك</button></header>
-<aside aria-label="القنوات">
-  <div class="filters">
-    <input id="q" type="search" placeholder="ابحث عن قناة" aria-label="ابحث عن قناة">
-    <select id="group" aria-label="التصنيف"></select>
-    <div class="tabs"><button id="all" aria-pressed="true">الكل</button><button id="fav" aria-pressed="false">المفضلة</button></div>
-    <p id="count" role="status"></p>
-  </div>
+<header>
+  <h1 class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#ffe08a"/><stop offset="1" stop-color="#a86c12"/></linearGradient><symbol id="cobra" viewBox="0 0 100 100"><path d="M50 4C30 4 21 17 17 33 13 50 20 64 33 74c5 4 6 8 4 13l-3 8h32l-3-8c-2-5-1-9 4-13 13-10 20-24 16-41C79 17 70 4 50 4Z" fill="url(#g)"/><path d="M50 40c-9 0-15 6-19 15 3 6 7 10 11 13 4 4 5 11 3 20h10c-2-9-1-16 3-20 4-3 8-7 11-13-4-9-10-15-19-15Z" fill="#1c1303"/><path d="M42 58h16M41 65h18M44 72h12M45 79h10" stroke="#e9b949" stroke-width="2.5"/><path d="M50 10c-9 0-15 7-15 15 0 9 8 19 15 23 7-4 15-14 15-23 0-8-6-15-15-15Z" fill="#ffe7a3"/><path d="M38 23l9 6-7 1ZM62 23l-9 6 7 1Z" fill="#1c1303"/><path d="M50 46v9m0 0-3 5m3-5 3 5" stroke="#e5383b" stroke-width="2" fill="none"/></symbol></defs><use href="#cobra"/></svg>COBRA TV</h1>
+  <nav aria-label="الأقسام"><button data-view="home">الرئيسية</button><button data-view="all">القنوات</button><button data-view="fav">المفضلة</button></nav>
+  <input id="q" type="search" placeholder="ابحث عن قناة" aria-label="ابحث عن قناة">
+  <button id="settings">إدارة القنوات</button>
+</header>
+<aside><div class="stick"><h2>التصنيفات</h2><div id="groups"></div></div></aside>
+<main>
+  <section class="stage" id="stage" aria-label="المشاهدة">
+    <div class="hero" id="hero">
+      <svg viewBox="0 0 1200 420" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+        <defs><linearGradient id="beam" x2="0" y2="1"><stop stop-color="#ffe7a3" stop-opacity=".5"/><stop offset="1" stop-color="#ffe7a3" stop-opacity="0"/></linearGradient>
+        <radialGradient id="glow"><stop stop-color="#c98a1c" stop-opacity=".6"/><stop offset="1" stop-color="#c98a1c" stop-opacity="0"/></radialGradient>
+        <pattern id="crowd" width="14" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#8a6a2a"/><circle cx="10" cy="8" r="1.6" fill="#4d3b18"/></pattern></defs>
+        <rect width="1200" height="420" fill="#0b0805"/><path d="M0 130Q600 30 1200 130V290Q600 215 0 290Z" fill="#1d160a"/><path d="M0 130Q600 30 1200 130V290Q600 215 0 290Z" fill="url(#crowd)"/>
+        <path d="M0 290Q600 215 1200 290V420H0Z" fill="#1b2a12"/><g stroke="#d9c88f" stroke-opacity=".55" stroke-width="3" fill="none"><path d="M0 306Q600 232 1200 306M600 251V420"/><ellipse cx="600" cy="345" rx="190" ry="46"/></g>
+        <ellipse cx="380" cy="250" rx="420" ry="230" fill="url(#glow)"/>
+        <path d="M90 40 0 330H330ZM400 20 210 330H560ZM720 20 600 330H930ZM1080 40 880 330H1200Z" fill="url(#beam)"/>
+        <g fill="#fff3cf"><rect x="60" y="30" width="60" height="12" rx="4"/><rect x="370" y="12" width="60" height="12" rx="4"/><rect x="690" y="12" width="60" height="12" rx="4"/><rect x="1050" y="30" width="60" height="12" rx="4"/></g>
+        <use class="big" href="#cobra" x="200" y="45" width="350" height="350"/>
+      </svg>
+      <div class="pitch"><h2 id="ht"></h2><p id="hp"></p><button class="main" id="watch"></button></div>
+    </div>
+    <div id="playing" hidden>
+      <div class="screen"><video id="v" controls playsinline></video>
+        <div id="msg" role="status"><p></p><button id="retry" hidden>إعادة المحاولة</button></div></div>
+      <div class="bar"><span id="title"></span><div><button id="prev">السابقة</button><button id="next">التالية</button><button id="end">إيقاف</button></div></div>
+    </div>
+  </section>
+  <div class="top"><h2 id="heading">قنواتي</h2><p id="count" role="status"></p></div>
   <ul id="list"></ul>
   <button id="more" hidden>عرض المزيد</button>
-</aside>
-<main>
-  <div class="screen"><video id="v" controls playsinline></video>
-    <div id="msg" role="status"><p></p><button id="retry" hidden>إعادة المحاولة</button></div></div>
-  <div class="bar"><span id="title">ما اخترت قناة بعد</span><div><button id="prev" disabled>السابقة</button><button id="next" disabled>التالية</button></div></div>
 </main>
 <dialog id="dlg" aria-labelledby="dt">
   <form id="form">
-    <h2 id="dt">رابط الاشتراك</h2>
+    <h2 id="dt">إدارة القنوات</h2>
     <p id="current"></p>
-    <label for="url">رابط M3U</label>
-    <input id="url" type="password" dir="ltr" autocomplete="off" placeholder="http://…/get.php?username=…">
+    <div class="modes"><button type="button" id="mLink">رابط اشتراك</button><button type="button" id="mText">كتابة القنوات</button></div>
+    <div id="pLink"><label for="url">رابط M3U</label>
+      <input id="url" type="password" dir="ltr" autocomplete="off" placeholder="http://…/get.php?username=…"></div>
+    <div id="pText"><label for="text">كل قناة بسطر: الاسم | الرابط | التصنيف | رابط الشعار</label>
+      <textarea id="text" dir="ltr" spellcheck="false" placeholder="Channel 1 | http://… | Sport | https://…/logo.png"></textarea>
+      <p>التصنيف والشعار اختياريين. الحفظ يستبدل القائمة الحالية.</p></div>
     <p id="err" role="alert"></p>
-    <div class="acts"><button class="main" id="save">حفظ وتحميل القنوات</button>
+    <div class="acts"><button class="main" id="save">حفظ القنوات</button>
       <button type="button" id="refresh">تحديث القائمة</button>
-      <button type="button" id="clear">حذف الاشتراك</button>
+      <button type="button" id="clear">حذف الكل</button>
       <button type="button" id="close">إغلاق</button></div>
   </form>
 </dialog>
@@ -96,7 +150,7 @@ dialog label{display:block;margin-bottom:4px}
 <script src="/mpegts.js"></script>
 <script>
 const $ = id => document.getElementById(id), v = $('v');
-let items = [], total = 0, favOnly = false, now = null, player = null, turn = 0, seq = 0, state = {};
+let items = [], total = 0, view = 'home', group = '', manual = false, now = null, player = null, turn = 0, seq = 0, state = {};
 
 async function api(path, body) {
   let r;
@@ -123,27 +177,29 @@ function row(c) {
     const img = new Image(); img.loading = 'lazy'; img.alt = ''; img.referrerPolicy = 'no-referrer';
     img.onerror = () => logo.textContent = [...c.name][0]; img.src = c.logo; logo.replaceChildren(img);
   }
-  b.textContent = c.name; b.dir = 'auto'; s.textContent = c.group; names.append(b, s);
+  b.textContent = c.name; b.dir = 'auto'; s.textContent = (c.kind === 'file' ? 'فيديو' : 'مباشر') + '، ' + c.group; names.append(b, s);
   pick.append(logo, names); pick.onclick = () => play(c);
   const paint = () => { star.textContent = c.fav ? '★' : '☆'; star.setAttribute('aria-pressed', c.fav); star.setAttribute('aria-label', 'مفضلة: ' + c.name); };
   star.onclick = async () => {
-    try { await api('/api/favorite', {id: c.id, on: !c.fav}); c.fav = !c.fav; paint(); if (favOnly) load(); }
+    try { await api('/api/favorite', {id: c.id, on: !c.fav}); c.fav = !c.fav; paint(); if (view !== 'all') load(); }
     catch (e) { $('count').textContent = e.message; }
   };
   paint(); li.append(pick, star); return li;
 }
 async function load(more) {
   const mine = ++seq;
-  const p = new URLSearchParams({q: $('q').value, group: $('group').value, fav: favOnly ? 1 : 0, offset: more ? items.length : 0});
+  const p = new URLSearchParams({q: $('q').value, group, fav: view === 'fav' ? 1 : 0, home: view === 'home' ? 1 : 0, offset: more ? items.length : 0});
   try {
     const d = await api('/api/channels?' + p);
     if (mine !== seq) return;
     items = more ? items.concat(d.items) : d.items; total = d.total;
-    if (!more) { $('list').replaceChildren(); $('list').scrollTop = 0; }
+    if (!more) $('list').replaceChildren();
+    $('list').className = view === 'home' ? 'home' : '';
     $('list').append(...d.items.map(row));
     $('more').hidden = items.length >= total;
-    $('count').textContent = total ? total.toLocaleString('ar') + ' نتيجة' : !state.ready ? 'أضف اشتراكك حتى تظهر القنوات.' :
-      favOnly && !$('q').value ? 'اضغط النجمة يم أي قناة حتى تنضاف هنا.' : 'ماكو نتائج مطابقة.';
+    $('count').textContent = total ? 'العدد: ' + total.toLocaleString('ar') : !state.ready ? 'أضف قنواتك حتى تظهر هنا.' :
+      view === 'fav' && !$('q').value ? 'اضغط النجمة يم أي قناة حتى تنضاف هنا.' : 'ماكو نتائج مطابقة.';
+    if (view === 'home') hero();
     arrows();
   } catch (e) { if (mine === seq) $('count').textContent = e.message; }
 }
@@ -152,6 +208,19 @@ function arrows() {
   $('prev').disabled = i < 1; $('next').disabled = i < 0 || i >= items.length - 1;
 }
 function step(n) { const c = items[items.findIndex(c => c.id === now?.id) + n]; if (c) play(c); }
+function hero() {
+  let last; try { last = localStorage.last; } catch {}
+  const c = items.find(c => c.id === last) || items[0];
+  $('ht').textContent = c ? c.name : 'قنواتك بمكان واحد';
+  $('hp').textContent = c ? c.group : 'أضف رابط اشتراكك أو اكتب قنواتك.';
+  $('watch').textContent = c ? 'مشاهدة الآن' : 'إضافة القنوات';
+  $('watch').onclick = () => c ? play(c) : openSettings();
+}
+function end() {
+  stop(); now = null; document.title = 'COBRA TV';
+  $('playing').hidden = true; $('hero').hidden = false;
+  document.querySelectorAll('#list li.now').forEach(li => li.classList.remove('now'));
+}
 function stop() {
   turn++;
   if (player) { player.destroy(); player = null; }
@@ -168,6 +237,9 @@ async function why(path, fallback) {
 }
 function play(c) {
   stop(); now = c;
+  try { localStorage.last = c.id; } catch {}
+  $('hero').hidden = true; $('playing').hidden = false;
+  $('stage').scrollIntoView({block: 'start'});
   const mine = turn, base = '/stream/' + c.id;
   $('title').textContent = c.name; document.title = c.name;
   document.querySelectorAll('#list li').forEach(li => li.classList.toggle('now', li.dataset.id === c.id));
@@ -204,12 +276,28 @@ function play(c) {
 v.addEventListener('playing', () => say(''));
 async function refreshState() {
   state = await api('/api/state');
-  const g = $('group'), old = g.value;
-  g.replaceChildren(new Option('كل التصنيفات', ''), ...state.groups.map(x => new Option(`${x.name} (${x.count})`, x.name)));
-  g.value = state.groups.some(x => x.name === old) ? old : '';
-  $('current').textContent = state.ready ? `الاشتراك الحالي: ${state.host}، ${state.count.toLocaleString('ar')} قناة. الرابط محفوظ على جهازك فقط.` : 'الصق رابط اشتراكك. ينحفظ على جهازك فقط.';
-  $('refresh').hidden = $('clear').hidden = !state.ready;
+  if (!state.groups.some(x => x.name === group)) group = '';
+  $('groups').replaceChildren(...[{name: '', count: state.count}, ...state.groups].map(x => {
+    const b = document.createElement('button'), n = document.createElement('span'), c = document.createElement('small');
+    n.textContent = x.name || 'كل القنوات'; c.textContent = x.count; b.dataset.group = x.name;
+    b.append(n, c); b.onclick = () => go('all', x.name); return b;
+  }));
+  $('current').textContent = !state.ready ? 'القنوات تنحفظ على جهازك فقط.' :
+    `القنوات الحالية: ${state.count.toLocaleString('ar')}${state.host ? '، من ' + state.host : '، مكتوبة يدويًا'}. محفوظة على جهازك فقط.`;
+  $('refresh').hidden = !state.host; $('clear').hidden = !state.ready;
+  mark();
 }
+function mark() {
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
+  document.querySelectorAll('#groups button').forEach(b => b.setAttribute('aria-pressed', view === 'all' && b.dataset.group === group));
+  $('heading').textContent = $('q').value.trim() ? 'نتائج البحث' : view === 'fav' ? 'المفضلة' : view === 'home' ? 'قنواتي' : group || 'كل القنوات';
+}
+function go(to, g = '') { view = to; group = g; $('q').value = ''; mark(); return load(); }
+function mode(m) {
+  manual = m; $('pText').hidden = !m; $('pLink').hidden = m; $('err').textContent = '';
+  $('mText').setAttribute('aria-pressed', m); $('mLink').setAttribute('aria-pressed', !m);
+}
+function openSettings() { mode(manual); $('dlg').showModal(); }
 async function busy(btn, text, job) {
   const old = btn.textContent, all = document.querySelectorAll('.acts button');
   all.forEach(b => b.disabled = true); btn.textContent = text; $('err').textContent = '';
@@ -219,27 +307,28 @@ async function busy(btn, text, job) {
 }
 $('form').onsubmit = async e => {
   e.preventDefault();
-  const url = $('url').value.trim();
-  if (!url) return $('err').textContent = 'حط رابط القائمة أول';
-  if (await busy($('save'), 'جاري التحميل…', () => api('/api/source', {url}))) { $('url').value = ''; $('dlg').close(); if (!now) say('اختار قناة من القائمة.'); }
+  const box = manual ? $('text') : $('url'), value = box.value.trim();
+  if (!value) return $('err').textContent = manual ? 'اكتب قناة وحدة على الأقل' : 'حط رابط القائمة أول';
+  const job = async () => { await api(manual ? '/api/manual' : '/api/source', manual ? {text: value} : {url: value}); end(); view = 'home'; group = ''; $('q').value = ''; };
+  if (await busy($('save'), 'جاري الحفظ…', job)) { box.value = ''; $('dlg').close(); }
 };
+$('mLink').onclick = () => mode(false); $('mText').onclick = () => mode(true); $('end').onclick = end;
 $('refresh').onclick = async () => { if (await busy($('refresh'), 'جاري التحديث…', () => api('/api/source', {}))) $('dlg').close(); };
 $('clear').onclick = async () => {
-  if (!confirm('تحذف الاشتراك والمفضلة من هذا الجهاز؟')) return;
-  if (await busy($('clear'), 'جاري الحذف…', () => api('/api/clear', {}))) { stop(); now = null; $('title').textContent = 'ما اخترت قناة بعد'; arrows(); say('أضف اشتراكك حتى تبدي.'); }
+  if (!confirm('تحذف القنوات والمفضلة من هذا الجهاز؟')) return;
+  if (await busy($('clear'), 'جاري الحذف…', () => api('/api/clear', {}))) end();
 };
-$('settings').onclick = () => { $('err').textContent = ''; $('dlg').showModal(); };
+$('settings').onclick = openSettings;
 $('close').onclick = () => $('dlg').close();
 $('retry').onclick = () => now && play(now);
 $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
 $('more').onclick = () => load(true);
-$('group').onchange = () => load();
-let t; $('q').oninput = () => { clearTimeout(t); t = setTimeout(load, 200); };
-function tab(f) { favOnly = f; $('fav').setAttribute('aria-pressed', f); $('all').setAttribute('aria-pressed', !f); load(); }
-$('all').onclick = () => tab(false); $('fav').onclick = () => tab(true);
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.view));
+let t; $('q').oninput = () => { clearTimeout(t); t = setTimeout(() => { if (view === 'home') view = 'all'; mark(); load(); }, 200); };
 (async () => {
-  try { await refreshState(); await load(); say(state.ready ? 'اختار قناة من القائمة.' : 'أضف اشتراكك حتى تبدي.'); if (!state.ready) $('dlg').showModal(); }
-  catch (e) { say(e.message, true); }
+  hero();
+  try { await refreshState(); await load(); }
+  catch (e) { $('count').textContent = e.message; }
 })();
 </script>
 </body>

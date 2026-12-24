@@ -24,6 +24,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/hls.min.js": ("hls.min.js", "text/javascript; charset=utf-8"),
+    "/font-ar.woff2": ("font-ar.woff2", "font/woff2"),
+    "/font-la.woff2": ("font-la.woff2", "font/woff2"),
     "/mpegts.js": ("mpegts.js", "text/javascript; charset=utf-8"),
 }
 MAX_PLAYLIST = 400 * 1024 * 1024
@@ -118,6 +120,21 @@ def parse_m3u(lines, base=""):
     return channels
 
 
+def parse_manual(text):
+    """Accept pasted M3U text, or one channel per line: name | link | group | logo."""
+    if "#EXTINF" in text:
+        return parse_m3u(text.splitlines())
+    lines = []
+    for n, raw in enumerate(text.splitlines(), 1):
+        if not raw.strip():
+            continue
+        name, url, group, logo = ([x.strip().replace('"', "'") for x in raw.split("|")] + [""] * 4)[:4]
+        if not name or not is_http(url):
+            raise AppError("السطر %d لازم يكون: الاسم | الرابط" % n)
+        lines += ['#EXTINF:-1 group-title="%s" tvg-logo="%s",%s' % (group, logo, name), url]
+    return parse_m3u(lines)
+
+
 class Library:
     def __init__(self, data_dir, user_agent="IPTV-Player/1.0"):
         self.dir = data_dir
@@ -187,6 +204,15 @@ class Library:
                 raise AppError("انقطع الاتصال قبل اكتمال تحميل القائمة", 502)
         if not channels:
             raise AppError("الرابط اشتغل بس ما بيه قنوات. تأكد انه رابط M3U.")
+        self.replace(channels, source)
+
+    def load_manual(self, text):
+        channels = parse_manual(text)
+        if not channels:
+            raise AppError("اكتب قناة وحدة على الأقل")
+        self.replace(channels, "")
+
+    def replace(self, channels, source):
         with self.lock:
             self._write("channels.json", channels)
             self.config["source"] = source
@@ -209,7 +235,7 @@ class Library:
             self.config["favorites"] = favs + [cid] if on else favs
             self.save()
 
-    def search(self, q="", group="", fav=False, offset=0, limit=100):
+    def search(self, q="", group="", fav=False, offset=0, limit=100, home=False):
         words = q.casefold().split()
         with self.lock:
             favs = set(self.config["favorites"])
@@ -217,6 +243,9 @@ class Library:
                     if (not group or c["group"] == group)
                     and (not fav or c["id"] in favs)
                     and all(w in c["name"].casefold() for w in words)]
+        if home:  # favourites first, then the playlist's own order
+            hits.sort(key=lambda c: c["id"] not in favs)
+            hits = hits[:10]
         return {"total": len(hits), "items": [
             {**{k: c[k] for k in ("id", "name", "group", "logo", "kind")},
              "fav": c["id"] in favs, "hls": bool(hls_variant(c["url"]))}
@@ -307,7 +336,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, f.read(), ctype)
         if parts.path == "/api/state":
             src = self.lib.config["source"]
-            return self.send(200, {"ready": bool(src), "host": urlsplit(src).hostname if src else "",
+            return self.send(200, {"ready": bool(self.lib.channels), "host": urlsplit(src).hostname if src else "",
                                    "count": len(self.lib.channels), "groups": self.lib.groups})
         if parts.path == "/api/channels":
             try:
@@ -315,7 +344,8 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 raise AppError("طلب غير صحيح")
             return self.send(200, self.lib.search(query.get("q", ""), query.get("group", ""),
-                                                  query.get("fav") == "1", offset))
+                                                  query.get("fav") == "1", offset,
+                                                  home=query.get("home") == "1"))
         if parts.path.startswith("/stream/"):
             channel = self.lib.by_id.get(parts.path[8:])
             if not channel:
@@ -341,7 +371,7 @@ class Handler(BaseHTTPRequestHandler):
             raise AppError("طلب غير صحيح", 415)
         try:
             length = int(self.headers.get("Content-Length", 0))
-            if not 0 <= length <= 20000:
+            if not 0 <= length <= 500000:
                 raise ValueError
             body = json.loads(self.rfile.read(length) or b"{}")
             if not isinstance(body, dict):
@@ -353,6 +383,8 @@ class Handler(BaseHTTPRequestHandler):
             if not source:
                 raise AppError("حط رابط القائمة أول")
             self.lib.load(source)
+        elif self.path == "/api/manual":
+            self.lib.load_manual(str(body.get("text") or ""))
         elif self.path == "/api/clear":
             self.lib.clear()
         elif self.path == "/api/favorite":
