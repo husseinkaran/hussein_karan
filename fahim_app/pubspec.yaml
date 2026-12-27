@@ -1,0 +1,31 @@
+name: fahim_app
+description: "فهيم: واجهة مساعد ذكي بالعربي."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: BalooBhaijaan2
+      fonts:
+        - asset: fonts/BalooBhaijaan2-700.ttf
+          weight: 700
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: fonts/IBMPlexSansArabic-400.ttf
+        - asset: fonts/IBMPlexSansArabic-600.ttf
+          weight: 600
